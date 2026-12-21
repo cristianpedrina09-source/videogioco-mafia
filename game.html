@@ -1918,14 +1918,14 @@ function flowers(ctx,x,baseY,w){
   for(var i=0;i<w/4;i++){ R(ctx,x+i*4+1,baseY-8-((i*7)%4),3,3,cols[i%4]); }
 }
 function stele(ctx,x,baseY,label){
-  R(ctx,x-16,baseY-4,34,4,"#6e7682");
-  R(ctx,x-11,baseY-52,24,48,"#aeb6c0"); R(ctx,x-11,baseY-52,24,5,"#c8cfd8");
-  R(ctx,x+8,baseY-52,5,48,"#8b93a3");
+  /* piccola stele commemorativa vicino al guardrail, non un cassonetto */
+  R(ctx,x-10,baseY-3,20,3,"#6e7682");
+  R(ctx,x-7,baseY-30,14,27,"#aeb6c0"); R(ctx,x-7,baseY-30,14,3,"#c8cfd8");
+  R(ctx,x+4,baseY-30,3,27,"#8b93a3");
   ctx.fillStyle="#4a5262";
-  for(var i=0;i<5;i++) ctx.fillRect(x-7,baseY-40+i*7,14,2);
-  R(ctx,x-3,baseY-49,7,7,"#c23b2e");
-  if(label) signText(ctx,x+1,baseY-72,label,"#f6eeda","#1a2030",8);
-  flowers(ctx,x-26,baseY,18); flowers(ctx,x+16,baseY,18);
+  for(var i=0;i<3;i++) ctx.fillRect(x-4,baseY-20+i*5,8,1);
+  R(ctx,x-2,baseY-27,4,4,"#c23b2e");
+  if(label) signText(ctx,x+1,baseY-42,label,"#f6eeda","#1a2030",8);
 }
 function plaque(ctx,x,y,label){
   R(ctx,x-14,y-3,30,22,"#141a28"); R(ctx,x-12,y-1,26,18,"#e8e2d2");
@@ -2619,12 +2619,13 @@ var SCENES = {
         [1160,240,142,"#d8b48e","#b08a5e",{doorAt:1,balcony:true,ac:true,shutter:"#7a4a3a"}]
       ]);
       /* cartello autostradale vicino alla strada: pali fino al guardrail */
-      R(ctx,600-cam,86,5,150,"#6e7682"); R(ctx,700-cam,86,5,150,"#6e7682");
-      R(ctx,566-cam,52,180,38,"#1d6b46");
-      ctx.strokeStyle="#ffffff"; ctx.lineWidth=2; ctx.strokeRect(570-cam,56,172,30);
-      ctx.fillStyle="#fff"; ctx.font="bold 13px 'Courier New',monospace"; ctx.textAlign="center";
-      ctx.fillText("A29  PALERMO →",656-cam,72);
-      ctx.font="bold 10px 'Courier New',monospace"; ctx.fillText("AEROPORTO  CAPACI",656-cam,85); ctx.textAlign="left";
+      /* cartello piccolo vicino alla strada/guardrail, non sulle case */
+      R(ctx,1010-cam,196,4,44,"#6e7682"); R(ctx,1070-cam,196,4,44,"#6e7682");
+      R(ctx,990-cam,172,104,26,"#1d6b46");
+      ctx.strokeStyle="#ffffff"; ctx.lineWidth=1; ctx.strokeRect(993-cam,175,98,20);
+      ctx.fillStyle="#fff"; ctx.font="bold 9px 'Courier New',monospace"; ctx.textAlign="center";
+      ctx.fillText("A29 PALERMO →",1042-cam,184);
+      ctx.font="bold 7px 'Courier New',monospace"; ctx.fillText("AEROPORTO CAPACI",1042-cam,193); ctx.textAlign="left";
       streetProps(ctx,cam,t,60);
       /* memoriale sul guardrail: stele e fiori lungo la strada */
       stele(ctx,430-cam,240,null);
