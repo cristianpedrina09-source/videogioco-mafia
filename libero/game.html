@@ -1465,15 +1465,18 @@ var state = {
   current:null, found:[], cineTimer:null, notes:{}, tutorialDone:false, seenIntro:{}
 };
 /* VERSIONE LIBERA: tutto sbloccato, grafica identica all'originale */
-STAGES.forEach(function(s){ state.done[s.id]=true; state.stars[s.id]=3; state.notes[s.id]=[0,1,2];
-  s.cards.forEach(function(c){ if(state.unlockedCards.indexOf(c.name)<0) state.unlockedCards.push(c.name); }); });
-state.points=180; state.tutorialDone=true;
+function initFreeState(){
+  state={points:180,done:{},stars:{},unlockedCards:[],finaleUnlocked:true,finaleDone:false,current:null,found:[],cineTimer:null,notes:{},tutorialDone:true,seenIntro:{}};
+  STAGES.forEach(function(s){ state.done[s.id]=true; state.stars[s.id]=3; state.notes[s.id]=[0,1,2]; state.seenIntro[s.id]=true;
+    s.cards.forEach(function(c){ if(state.unlockedCards.indexOf(c.name)<0) state.unlockedCards.push(c.name); }); });
+}
+initFreeState();
 var diaryOpen=false, diaryPage=0, inFinale=false;
 var paused=false, panelOpen=false;
 var proveOpen=false, proveTab="prove", proveStage=0, proveReturnFocus=null;
 var musicOn=true, sfxOn=true;
 var app = document.getElementById("app");
-function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function totalCards(){return STAGES.reduce(function(n,s){return n+s.cards.length;},0);}
 function updateHud(){
   var hp=document.getElementById("hud-points"); if(hp) hp.textContent = state.points;
@@ -3270,6 +3273,7 @@ function startDialogue(lines,onDone,opts){
   var box=document.getElementById("dialogue");
   if(!box || !lines.length){ if(onDone) onDone(); return; }
   if(dlg && dlg.timer) clearInterval(dlg.timer);
+  if(dlg && dlg.onDone){ var oldDone=dlg.onDone; dlg.onDone=null; oldDone(); }
   dlg={lines:lines,idx:0,onDone:onDone||null,timer:null,typing:false,full:""};
   box.classList.remove("hidden-d");
   var skip=document.getElementById("dialogue-skip");
@@ -3297,6 +3301,7 @@ function showDialogueLine(){
   var n=0; el.textContent="";
   if(dlg.timer) clearInterval(dlg.timer);
   dlg.timer=setInterval(function(){
+    if(paused||diaryOpen||panelOpen) return;
     n+=3; el.textContent=text.slice(0,n);
     if(n>=text.length){ clearInterval(dlg.timer); dlg.timer=null; dlg.typing=false; next.textContent="▸"; }
   },30);
@@ -4165,7 +4170,7 @@ function showQuestionPanel(i){
       state.done[s.id]=true; state.stars[s.id]=stars;
       s.cards.forEach(function(c){ if(state.unlockedCards.indexOf(c.name)<0) state.unlockedCards.push(c.name); });
       markDiaryNew();
-      if(i===STAGES.length-1) state.finaleUnlocked=true;
+      if(STAGES.every(function(x){return state.done[x.id];})) state.finaleUnlocked=true;
     }
     updateHud();
     revealNextStageChip();
@@ -4506,7 +4511,7 @@ function renderEnding(score){
   document.getElementById("btn-map5").addEventListener("click",renderHome);
   document.getElementById("btn-ending-diary").addEventListener("click",function(){ sfx("click"); openDiary(0); });
   document.getElementById("btn-restart").addEventListener("click",function(){
-    state={points:0,done:{},stars:{},unlockedCards:[],finaleUnlocked:true,finaleDone:false,current:null,found:[],cineTimer:null,notes:{},tutorialDone:false,seenIntro:{}}; diaryPage=0;
+    initFreeState(); diaryPage=0;
     renderHome();
   });
   scrollTop();
