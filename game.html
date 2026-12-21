@@ -2530,7 +2530,7 @@ function drawForeground(ctx,cam,t,sceneId){
     flowers(ctx,726-cam,214,68); drawCandles(ctx,736-cam,214,48,t);
     drawPigeons(ctx,590,cam,236,t);
     /* negoziante col braccio alzato FERMO, un braccio solo */
-    person(ctx,208-cam,216,1,0,false,Object.assign({},NPC_LOOKS[5],{scale:0.84,raisedArm:true}));
+    person(ctx,208-cam,216,1,0,false,Object.assign({},NPC_LOOKS[5],{scale:0.84,raisedArm:false}));
   }else if(sceneId==="capaci"){
     stele(ctx,430-cam,240,null);
     flowers(ctx,366-cam,242,128); drawCandles(ctx,392-cam,242,84,t);
@@ -2608,7 +2608,6 @@ var SCENES = {
       flowers(ctx,726-cam,214,68); drawCandles(ctx,736-cam,214,48,t);
       bench(ctx,640-cam,214); bench(ctx,1180-cam,214);
       tree(ctx,1260-cam,204,0.8,false);
-      flowers(ctx,372-cam,214,116);
       /* piccioni e negoziante col braccio alzato fermo sono in
          drawForeground (sopra il suolo) */
       /* rastrelliera con bici */
@@ -3212,7 +3211,6 @@ function startScene(cfg){
     drawGround(ctx2,cam,t,sc3.ground);
     /* nessun cerchio sulla strada: indica la strada solo la freccetta dorata */
     drawForeground(ctx2,cam,t,game.sceneId);
-    if(sc3.ground!=="interior" && sc3.ground!=="classroom") schoolBus(ctx2,26-cam,248);
     /* personaggi e prove ordinati per profondità */
     var actors=[];
     game.npcs.forEach(function(n){ actors.push({y:n.y,kind:"npc",n:n}); });
@@ -3238,6 +3236,8 @@ function startScene(cfg){
         person(ctx2,n.x-cam,n.y,n.dir,n.phase,!n.standing,Object.assign({},n.look,{scale:ns}));
       }
     });
+    /* autobus in primo piano: copre chi ci passa dietro */
+    if(sc3.ground!=="interior" && sc3.ground!=="classroom") schoolBus(ctx2,26-cam,248);
     /* auto moderne sulla strada, davanti a tutto */
     game.cars.forEach(function(car){
       var y=car.lane? 297:270, s=car.lane?1.5:1.08;
