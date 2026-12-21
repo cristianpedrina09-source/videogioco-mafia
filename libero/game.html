@@ -2559,10 +2559,6 @@ function drawForeground(ctx,cam,t,sceneId){
     R(ctx,759-cam,194,10,5,"#2b3442"); R(ctx,774-cam,194,10,5,"#4a3a5e");
     R(ctx,766-cam,210,10,6,"#5a3d26");
     R(ctx,946-cam,200,54,16,"#a8895e"); R(ctx,946-cam,200,54,4,"#c2a878");
-    var shutter=Math.round((Math.sin(t*0.8)+1)*7);
-    R(ctx,1196-cam,146,64,14+shutter,"#9aa0a8");
-    ctx.fillStyle="rgba(0,0,0,.25)";
-    for(var sh=0;sh<14+shutter;sh+=4) ctx.fillRect(1196-cam,148+sh,64,2);
   }else if(sceneId==="cinisi"){
     scooter(ctx,1246-cam,234,"#e0a32e");
     var fall=((t*26)%76);
@@ -2669,19 +2665,8 @@ var SCENES = {
       tree(ctx,300-cam,204,0.78,false); tree(ctx,1260-cam,204,0.82,false);
       bench(ctx,600-cam,214);
       scooter(ctx,920-cam,230,"#c23b2e");
-      /* easter egg: finestra che si apre,
-         saracinesca del negozio che si alza e si abbassa */
-      var winOpen=(Math.sin(t*0.55)+1)/2;
-      R(ctx,712-cam,62,30,40,"#e8e2d2"); R(ctx,715-cam,65,24,34,"#2e4a63");
-      R(ctx,715-cam,65,11,34,"#9fd0e4");
-      R(ctx,715-Math.round(winOpen*10)-cam,65,11,34,"#5a6b8a");
-      R(ctx,728+Math.round(winOpen*10)-cam,65,11,34,"#5a6b8a");
-      if(winOpen>0.72){ R(ctx,722-cam,76,10,11,"#f2c49b"); R(ctx,722-cam,72,10,6,"#6e4a26"); }
+      /* finestra e saracinesca animate rimosse su richiesta */
       R(ctx,946-cam,200,54,16,"#a8895e"); R(ctx,946-cam,200,54,4,"#c2a878");
-      var shutter=Math.round((Math.sin(t*0.8)+1)*7);
-      R(ctx,1196-cam,146,64,14+shutter,"#9aa0a8");
-      ctx.fillStyle="rgba(0,0,0,.25)";
-      for(var sh=0;sh<14+shutter;sh+=4) ctx.fillRect(1196-cam,148+sh,64,2);
     }},
   cinisi:{ ground:"street", walk:[202,240], proofX:[470,780,1080], npcs:4,
     draw:function(ctx,cam,t){
