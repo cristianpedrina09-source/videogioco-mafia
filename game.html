@@ -2526,7 +2526,6 @@ function drawBicycle(ctx,x,y,color){
    Qui stanno in primo piano, riconoscibili e al posto giusto. */
 function drawForeground(ctx,cam,t,sceneId){
   if(sceneId==="albero"){
-    flowers(ctx,726-cam,214,68); drawCandles(ctx,736-cam,214,48,t);
     drawPigeons(ctx,590,cam,236,t);
     /* negoziante col braccio alzato FERMO, un braccio solo */
     person(ctx,208-cam,216,1,0,false,Object.assign({},NPC_LOOKS[5],{scale:0.84,raisedArm:false}));
@@ -2604,8 +2603,7 @@ var SCENES = {
       streetProps(ctx,cam,t,0);
       tree(ctx,430-cam,202,1.15,true);                 /* biglietti appesi ai rami */
       plaque(ctx,760-cam,138,null);                    /* targa sul palazzo, vicino al portone */
-      flowers(ctx,726-cam,214,68); drawCandles(ctx,736-cam,214,48,t);
-      bench(ctx,640-cam,214); bench(ctx,1180-cam,214);
+        bench(ctx,640-cam,214); bench(ctx,1180-cam,214);
       tree(ctx,1260-cam,204,0.8,false);
       /* piccioni e negoziante col braccio alzato fermo sono in
          drawForeground (sopra il suolo) */
