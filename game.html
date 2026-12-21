@@ -2531,7 +2531,6 @@ function drawForeground(ctx,cam,t,sceneId){
     person(ctx,208-cam,216,1,0,false,Object.assign({},NPC_LOOKS[5],{scale:0.84,raisedArm:false}));
   }else if(sceneId==="capaci"){
     stele(ctx,430-cam,240,null);
-    flowers(ctx,366-cam,242,128); drawCandles(ctx,392-cam,242,84,t);
     /* edicola con documento in evidenza */
     R(ctx,858-cam,168,64,6,"#2e3442"); R(ctx,862-cam,174,56,38,"#5a6b8a");
     signText(ctx,890-cam,160,"EDICOLA","#f6eeda","#1a2030",9);
@@ -2550,9 +2549,6 @@ function drawForeground(ctx,cam,t,sceneId){
     drawPigeons(ctx,540,cam,232,t);
     drawPigeons(ctx,990,cam,232,t);
   }else if(sceneId==="damelio"){
-    flowers(ctx,398-cam,214,64); drawCandles(ctx,406-cam,214,48,t);
-    flowers(ctx,700-cam,216,140); flowers(ctx,716-cam,208,108);
-    drawCandles(ctx,724-cam,216,96,t);
     R(ctx,752-cam,176,38,34,"#2e3442"); R(ctx,755-cam,179,32,28,"#f6eeda");
     R(ctx,758-cam,183,12,16,"#9fd0e4"); R(ctx,773-cam,183,12,16,"#f2c94c");
     R(ctx,761-cam,187,6,7,"#f2c49b"); R(ctx,776-cam,187,6,7,"#e8b088");
@@ -2570,18 +2566,15 @@ function drawForeground(ctx,cam,t,sceneId){
     R(ctx,-8,-10,16,20,"#f6eeda"); R(ctx,-8,-10,16,5,"#c23b2e");
     ctx.fillStyle="#4a5262"; ctx.fillRect(-5,-2,10,2); ctx.fillRect(-5,2,8,2);
     ctx.restore();
-    flowers(ctx,430-cam,214,80);
   }else if(sceneId==="brenta"){
     drawSignpost(ctx,440-cam,244,[["BRENTA",1,"#2e5a8a"],["CITTADELLA",-1,"#2e5a8a"]]);
     R(ctx,686-cam,180,5,34,"#5a3d26"); R(ctx,750-cam,180,5,34,"#5a3d26");
     ctx.fillStyle="#2e3442";
     for(var gt=0;gt<12;gt++){ ctx.fillRect(990+gt*10-cam,196,3,22); }
     R(ctx,988-cam,194,122,4,"#2e3442"); R(ctx,988-cam,214,122,4,"#2e3442");
-    flowers(ctx,864-cam,212,110); flowers(ctx,1166-cam,212,110);
     drawDucks(ctx,cam,t);
     drawBicycle(ctx,796-cam,232,"#1f7a72");
     drawSignpost(ctx,1286-cam,244,[["PADOVA",-1,"#2e5a8a"],["VENEZIA",1,"#2e5a8a"]]);
-    flowers(ctx,500-cam,214,90);
   }
 }
 
@@ -2635,7 +2628,6 @@ var SCENES = {
       streetProps(ctx,cam,t,60);
       /* memoriale sul guardrail: stele e fiori lungo la strada */
       stele(ctx,430-cam,240,null);
-      flowers(ctx,366-cam,242,128); drawCandles(ctx,392-cam,242,84,t);
       /* documento in edicola: giornale in evidenza tra quelli esposti
          (l'edicola di streetProps sta a x=890, come la prova) */
       R(ctx,908-cam,176,26,34,"#f6eeda"); R(ctx,908-cam,176,26,8,"#c23b2e");
@@ -2663,10 +2655,7 @@ var SCENES = {
       signText(ctx,540-cam,100,"VIA D'AMELIO","#2e5a8a","#ffffff",10);
       streetProps(ctx,cam,t,30);
       plaque(ctx,430-cam,138,null);                    /* targa sul palazzo, vicino al portone */
-      flowers(ctx,398-cam,214,64); drawCandles(ctx,406-cam,214,48,t);
       /* fiori sul marciapiede, con la foto di Falcone e Borsellino */
-      flowers(ctx,700-cam,216,140); flowers(ctx,716-cam,208,108);
-      drawCandles(ctx,724-cam,216,96,t);
       R(ctx,752-cam,176,38,34,"#2e3442"); R(ctx,755-cam,179,32,28,"#f6eeda");
       R(ctx,758-cam,183,12,16,"#9fd0e4"); R(ctx,773-cam,183,12,16,"#f2c94c");
       R(ctx,761-cam,187,6,7,"#f2c49b"); R(ctx,776-cam,187,6,7,"#e8b088");
@@ -2742,7 +2731,6 @@ var SCENES = {
       R(ctx,-8,-10,16,20,"#f6eeda"); R(ctx,-8,-10,16,5,"#c23b2e");
       ctx.fillStyle="#4a5262"; ctx.fillRect(-5,-2,10,2); ctx.fillRect(-5,2,8,2);
       ctx.restore();
-      flowers(ctx,430-cam,214,80);
     }},
   aula:{ ground:"interior", walk:[222,262], proofX:[450,670,1100], npcs:3,
     draw:function(ctx,cam,t){
@@ -2841,7 +2829,6 @@ var SCENES = {
         ctx.fillStyle="#2e3442";
         for(var gt=0;gt<12;gt++){ ctx.fillRect(x+150+gt*10,196,3,22); }
         R(ctx,x+148,194,122,4,"#2e3442"); R(ctx,x+148,214,122,4,"#2e3442");
-        flowers(ctx,x+24,212,110); flowers(ctx,x+326,212,110);
       })();
       streetProps(ctx,cam,t,45);
       /* cartello Brenta/Cittadella vicino al fiume, sul bordo del marciapiede */
@@ -2868,7 +2855,6 @@ var SCENES = {
       drawDucks(ctx,cam,t);
       drawBicycle(ctx,796-cam,232,"#1f7a72");
       drawSignpost(ctx,1286-cam,244,[["PADOVA",-1,"#2e5a8a"],["VENEZIA",1,"#2e5a8a"]]);
-      flowers(ctx,500-cam,214,90);
     }},
   pierobon:{ ground:"classroom", walk:[220,264], proofX:[], npcs:3,
     draw:function(ctx,cam,t){
