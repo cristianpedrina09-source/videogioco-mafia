@@ -2531,11 +2531,13 @@ function drawBicycle(ctx,x,y,color){
    Qui stanno in primo piano, riconoscibili e al posto giusto. */
 function drawForeground(ctx,cam,t,sceneId){
   if(sceneId==="albero"){
+    flowers(ctx,726-cam,214,68); drawCandles(ctx,736-cam,214,48,t);
     drawPigeons(ctx,590,cam,236,t);
     /* negoziante col braccio alzato FERMO, un braccio solo */
     person(ctx,208-cam,216,1,0,false,Object.assign({},NPC_LOOKS[5],{scale:0.84,raisedArm:false}));
   }else if(sceneId==="capaci"){
     stele(ctx,430-cam,240,null);
+    flowers(ctx,366-cam,242,128); drawCandles(ctx,392-cam,242,84,t);
     /* edicola con documento in evidenza */
     R(ctx,858-cam,168,64,6,"#2e3442"); R(ctx,862-cam,174,56,38,"#5a6b8a");
     signText(ctx,890-cam,160,"EDICOLA","#f6eeda","#1a2030",9);
@@ -2554,12 +2556,14 @@ function drawForeground(ctx,cam,t,sceneId){
     drawPigeons(ctx,540,cam,232,t);
     drawPigeons(ctx,990,cam,232,t);
   }else if(sceneId==="damelio"){
+    flowers(ctx,398-cam,214,64); drawCandles(ctx,406-cam,214,48,t);
+    flowers(ctx,700-cam,216,140); flowers(ctx,716-cam,208,108);
+    drawCandles(ctx,724-cam,216,96,t);
     R(ctx,752-cam,176,38,34,"#2e3442"); R(ctx,755-cam,179,32,28,"#f6eeda");
     R(ctx,758-cam,183,12,16,"#9fd0e4"); R(ctx,773-cam,183,12,16,"#f2c94c");
     R(ctx,761-cam,187,6,7,"#f2c49b"); R(ctx,776-cam,187,6,7,"#e8b088");
     R(ctx,759-cam,194,10,5,"#2b3442"); R(ctx,774-cam,194,10,5,"#4a3a5e");
     R(ctx,766-cam,210,10,6,"#5a3d26");
-    flowers(ctx,726-cam,214,68); drawCandles(ctx,736-cam,214,48,t);
     R(ctx,946-cam,200,54,16,"#a8895e"); R(ctx,946-cam,200,54,4,"#c2a878");
   }else if(sceneId==="cinisi"){
     scooter(ctx,1246-cam,234,"#e0a32e");
@@ -2598,6 +2602,7 @@ var SCENES = {
       streetProps(ctx,cam,t,0);
       tree(ctx,430-cam,202,1.15,true);                 /* biglietti appesi ai rami */
       plaque(ctx,760-cam,138,null);                    /* targa sul palazzo, vicino al portone */
+      flowers(ctx,726-cam,214,68); drawCandles(ctx,736-cam,214,48,t);
         bench(ctx,640-cam,214); bench(ctx,1180-cam,214);
       /* piccioni e negoziante col braccio alzato fermo sono in
          drawForeground (sopra il suolo) */
@@ -2630,6 +2635,7 @@ var SCENES = {
       streetProps(ctx,cam,t,60);
       /* memoriale sul guardrail: stele e fiori lungo la strada */
       stele(ctx,430-cam,240,null);
+      flowers(ctx,366-cam,242,128); drawCandles(ctx,392-cam,242,84,t);
       /* documento in edicola: giornale in evidenza tra quelli esposti
          (l'edicola di streetProps sta a x=890, come la prova) */
       R(ctx,908-cam,176,26,34,"#f6eeda"); R(ctx,908-cam,176,26,8,"#c23b2e");
@@ -2657,13 +2663,15 @@ var SCENES = {
       signText(ctx,540-cam,100,"VIA D'AMELIO","#2e5a8a","#ffffff",10);
       streetProps(ctx,cam,t,30);
       plaque(ctx,430-cam,138,null);                    /* targa sul palazzo, vicino al portone */
+      flowers(ctx,398-cam,214,64); drawCandles(ctx,406-cam,214,48,t);
       /* fiori sul marciapiede, con la foto di Falcone e Borsellino */
+      flowers(ctx,700-cam,216,140); flowers(ctx,716-cam,208,108);
+      drawCandles(ctx,724-cam,216,96,t);
       R(ctx,752-cam,176,38,34,"#2e3442"); R(ctx,755-cam,179,32,28,"#f6eeda");
       R(ctx,758-cam,183,12,16,"#9fd0e4"); R(ctx,773-cam,183,12,16,"#f2c94c");
       R(ctx,761-cam,187,6,7,"#f2c49b"); R(ctx,776-cam,187,6,7,"#e8b088");
       R(ctx,759-cam,194,10,5,"#2b3442"); R(ctx,774-cam,194,10,5,"#4a3a5e");
       R(ctx,766-cam,210,10,6,"#5a3d26");
-      flowers(ctx,726-cam,214,68); drawCandles(ctx,736-cam,214,48,t);
       /* albero rimosso su richiesta */
       bench(ctx,600-cam,214);
       scooter(ctx,920-cam,230,"#c23b2e");
