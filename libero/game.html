@@ -1937,9 +1937,9 @@ function flowers(ctx,x,baseY,w){
   var cols=["#ffffff","#c94f6d","#f2c94c","#e88aa8"];
   for(var i=0;i<w/13;i++){
     var bx=x+7+i*13;
-    ctx.fillStyle="#3e7d3a"; ctx.beginPath(); ctx.ellipse(bx,baseY-6,7,4,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="#3e7d3a"; ctx.beginPath(); ctx.ellipse(bx,baseY-7,8,6,0,0,Math.PI*2); ctx.fill();
     for(var f=0;f<5;f++){ ctx.fillStyle=cols[(i+f)%4]; ctx.beginPath();
-      ctx.arc(bx-4+f*2,baseY-9-((f*3+i)%4),2.6,0,Math.PI*2); ctx.fill();
+      ctx.arc(bx-5+f*2.5,baseY-12-((f*3+i)%5),3.4,0,Math.PI*2); ctx.fill();
       ctx.fillStyle="#f2c94c"; ctx.fillRect(bx-4+f*2,baseY-10-((f*3+i)%4),1,1); }
   }
 }
@@ -3190,13 +3190,14 @@ function startScene(cfg){
     }
     game.moving=!!(mx||my);
     if(game.moving){
+      var prevX=game.x, prevY=game.y;
       game.x+=mx*148*dt;
       game.y+=my*74*dt;
       game.x=Math.max(46,Math.min(WORLD-40,game.x));
       game.y=Math.max(sc2.walk[0],Math.min(sc2.walk[1],game.y));
       /* memoriale: non si passa sopra fiori e stele */
       var MEM={albero:[[720,800]],capaci:[[360,500]],damelio:[[392,468],[694,846]]}[game.sceneId]||[];
-      MEM.forEach(function(z){ if(game.y>222 && game.x>z[0] && game.x<z[1]) game.x = mx>0? z[0] : mx<0? z[1] : (game.x<(z[0]+z[1])/2?z[0]:z[1]); });
+      MEM.forEach(function(z){ if(game.y>222 && game.x>z[0] && game.x<z[1]){ game.x=prevX; game.y=prevY; } });
       if(mx<0) game.dir=-1; else if(mx>0) game.dir=1;
       game.phase+=dt*11;
     }
