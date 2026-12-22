@@ -1051,12 +1051,13 @@ button.menu-next .menu-next-go{float:right;font-family:"Press Start 2P",monospac
   <noscript><div class="home-wrap"><p style="font-weight:800">Per giocare serve JavaScript attivo nel browser.</p></div></noscript>
 </main>
 
-<!-- Pausa dentro il gioco: Riprendi, Effetti, Diario, Torna al menu (niente musica: solo ambiente) -->
+<!-- Pausa dentro il gioco: Riprendi, Musica, Effetti, Diario, Torna al menu -->
 <div id="pause-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="Menu di pausa">
   <div class="pause-panel">
     <div class="pause-kicker">❚❚ PAUSA</div>
     <h2>Palermo: le scelte della memoria</h2>
     <button type="button" class="btn primary" id="pause-resume">▶ Riprendi</button>
+    <button type="button" class="btn" id="pause-music">🎹 Musica <span class="state" id="pause-music-state">ON</span></button>
     <button type="button" class="btn" id="pause-sfx">🔊 Effetti <span class="state" id="pause-sfx-state">ON</span></button>
     <button type="button" class="btn gold" id="pause-diary">✎ Diario</button>
     <button type="button" class="btn gold" id="pause-next">Prossima tappa ▸</button>
@@ -1479,7 +1480,7 @@ loadProgress(); setInterval(saveProgress,2000); window.addEventListener("beforeu
 var diaryOpen=false, diaryPage=0, inFinale=false;
 var paused=false, panelOpen=false;
 var proveOpen=false, proveTab="prove", proveStage=0, proveReturnFocus=null;
-var sfxOn=true; /* niente musica: solo suoni ambiente ed effetti */
+var sfxOn=true, musicOn=true; /* controlli separati: piano molto basso + ambiente/effetti */
 var app = document.getElementById("app");
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function totalCards(){return STAGES.reduce(function(n,s){return n+s.cards.length;},0);}
@@ -1488,12 +1489,13 @@ function updateHud(){
   var cp=document.getElementById("chip-points"); if(cp) cp.innerHTML="✦ VERITÀ <b>"+state.points+"</b>";
 }
 
-/* ================= AUDIO: solo suoni ambiente + effetti =================
-   Niente musica e niente file esterni: tutto sintetizzato con WebAudio
-   (rumore filtrato, chirp, fruscii) a volume basso. Parte solo dopo il
-   primo tocco/click, come richiedono i telefoni. In pausa si ferma tutto;
-   il pulsante Effetti in pausa accende/spegne ambiente ed effetti. */
-var audioCtx=null, masterGain=null, ambGain=null, sfxGain=null, noiseBuf=null;
+/* ================= AUDIO: piano emotivo + ambiente + effetti =================
+   Niente file esterni: tutto sintetizzato con WebAudio. Il piano resta
+   molto basso sotto i suoni ambiente. Parte solo dopo il primo
+   tocco/click, come richiedono i telefoni. In pausa si ferma tutto;
+   Musica ed Effetti si accendono/spengono separatamente. */
+var audioCtx=null, masterGain=null, ambGain=null, sfxGain=null, musicGain=null, noiseBuf=null;
+var musicTimer=null, musicStep=0;
 var ambProfile=null, ambNodes=[], ambTimer=null, ambCooldowns={}, stepAcc=0, stepAlt=false;
 function ensureAudio(){
   if(!audioCtx){
@@ -1504,6 +1506,14 @@ function ensureAudio(){
     masterGain.connect(audioCtx.destination);
     ambGain=audioCtx.createGain(); ambGain.gain.value=0.5; ambGain.connect(masterGain);
     sfxGain=audioCtx.createGain(); sfxGain.gain.value=0.7; sfxGain.connect(masterGain);
+    musicGain=audioCtx.createGain(); musicGain.gain.value=0.30; /* piano sotto ambiente */
+    var musicFilter=audioCtx.createBiquadFilter(); musicFilter.type="lowpass"; musicFilter.frequency.value=1800;
+    var echo=audioCtx.createDelay(1); echo.delayTime.value=0.34;
+    var echoGain=audioCtx.createGain(); echoGain.gain.value=0.16;
+    var echoFilter=audioCtx.createBiquadFilter(); echoFilter.type="lowpass"; echoFilter.frequency.value=1200;
+    musicGain.connect(musicFilter); musicFilter.connect(masterGain);
+    musicFilter.connect(echo); echo.connect(echoFilter); echoFilter.connect(echoGain);
+    echoGain.connect(echo); echoGain.connect(masterGain);
     var len=audioCtx.sampleRate*2, buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate), d=buf.getChannelData(0), last=0;
     for(var i=0;i<len;i++){ var w=Math.random()*2-1; last=(last+0.02*w)/1.02; d[i]=last*3.2; } /* rumore rosa-ish */
     noiseBuf=buf;
@@ -1571,6 +1581,42 @@ function stopAmbient(){
   ambNodes=[]; ambProfile=null;
   if(ambTimer){ clearInterval(ambTimer); ambTimer=null; }
 }
+
+/* Piano emotivo sintetizzato: arpeggi lenti Am-F-C-G, volume molto basso. */
+function pianoNote(midi,vol,delay){
+  if(!audioCtx||!musicGain) return;
+  var t0=audioCtx.currentTime+(delay||0), dur=3.0;
+  [[1,"triangle",1],[2,"sine",0.28],[3,"sine",0.10]].forEach(function(h){
+    var osc=audioCtx.createOscillator(), g=audioCtx.createGain();
+    osc.type=h[1]; osc.frequency.value=440*Math.pow(2,(midi-69)/12)*h[0];
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol*h[2]),t0+0.018);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    osc.connect(g); g.connect(musicGain); osc.start(t0); osc.stop(t0+dur+0.05);
+  });
+}
+function musicWanted(){
+  var shell=document.getElementById("game-shell");
+  return musicOn&&!paused&&!!game&&!game.preview&&shell&&shell.classList.contains("playing");
+}
+function stopMusic(){ if(musicTimer){ clearInterval(musicTimer); musicTimer=null; } }
+function musicTick(){
+  if(!musicWanted()){ stopMusic(); return; }
+  var chords=[[45,57,60,64,69],[41,53,57,60,65],[48,55,60,64,67],[43,55,59,62,67]];
+  var pattern=[1,3,4,3,2,3,4,2];
+  var chord=chords[Math.floor(musicStep/8)%chords.length], pos=musicStep%8;
+  if(pos===0) pianoNote(chord[0],0.020,0); /* basso morbido a inizio battuta */
+  pianoNote(chord[pattern[pos]],pos%2?0.016:0.021,0);
+  if(pos===6) pianoNote(chord[4]+12,0.007,0.26); /* nota alta rara, quasi un respiro */
+  musicStep=(musicStep+1)%32;
+}
+function updateMusic(){
+  if(!musicWanted()){ stopMusic(); return; }
+  if(musicTimer) return;
+  if(!ensureAudio()) return;
+  musicTick(); musicTimer=setInterval(musicTick,560);
+}
+
 function desiredProfile(){
   if(!sfxOn||paused||!game||game.preview) return null;
   var shell=document.getElementById("game-shell");
@@ -1629,6 +1675,7 @@ function ambientEvents(){
 }
 /* chiamato a ogni frame dal motore: passi, auto che passano vicino, piccioni vicini */
 function ambientFrame(dt){
+  updateMusic();
   if(!sfxOn||paused||diaryOpen){ if(ambProfile&&paused) stopAmbient(); return; }
   var prof=desiredProfile();
   if(prof!==ambProfile) startAmbient();
@@ -1651,7 +1698,7 @@ function ambientFrame(dt){
   var pigeons={albero:[590],capaci:[540,990]}[game.sceneId]||[];
   pigeons.forEach(function(px){ if(Math.abs(game.x-px)<130&&cool("pigeon",6000)) pigeonCoo(px>game.x?0.5:-0.5); });
 }
-function unlockAudio(){ if(sfxOn){ ensureAudio(); startAmbient(); } }
+function unlockAudio(){ if(sfxOn||musicOn){ ensureAudio(); startAmbient(); updateMusic(); } }
 document.addEventListener("pointerdown",unlockAudio);
 document.addEventListener("keydown",unlockAudio);
 function sfx(kind){
@@ -4880,17 +4927,18 @@ function renderEnding(score){
 var shellEl=document.getElementById("game-shell");
 function enterGameMode(){
   shellEl.classList.add("playing");
-  unlockAudio(); /* ambiente dal primo tocco/Gioca, niente musica */
+  unlockAudio(); /* piano basso e ambiente dal primo tocco/Gioca */
   lastFitW=0; lastFitH=0; setTimeout(refitGame,120);
 }
 function exitGameMode(){
   shellEl.classList.remove("playing");
-  stopAmbient();
+  stopAmbient(); stopMusic();
 }
 
 /* ================= MENU PAUSA =================
-   Riprendi · Effetti On/Off (ambiente+effetti, niente musica) · Diario · Torna al menu */
+   Riprendi · Musica On/Off · Effetti On/Off · Diario · Torna al menu */
 function refreshPauseLabels(){
+  document.getElementById("pause-music-state").textContent=musicOn?"ON":"OFF";
   document.getElementById("pause-sfx-state").textContent=sfxOn?"ON":"OFF";
   var nb=document.getElementById("pause-next");
   var canNext=!inFinale && state.current!==null && state.current!==undefined &&
@@ -4901,7 +4949,7 @@ function refreshPauseLabels(){
 function openPause(){
   if(paused || !shellEl.classList.contains("playing")) return;
   paused=true;
-  stopAmbient();
+  stopAmbient(); stopMusic();
   if(game){ game.keys={}; game.touch={}; }
   refreshPauseLabels();
   document.getElementById("pause-overlay").classList.remove("hidden");
@@ -4912,11 +4960,17 @@ function closePause(){
   if(!paused) return;
   paused=false;
   document.getElementById("pause-overlay").classList.add("hidden");
-  startAmbient();
+  startAmbient(); updateMusic();
 }
 
 /* ================= AVVIO ================= */
 document.getElementById("pause-resume").addEventListener("click",function(){ sfx("click"); closePause(); });
+document.getElementById("pause-music").addEventListener("click",function(){
+  musicOn=!musicOn;
+  refreshPauseLabels();
+  if(musicOn){ unlockAudio(); } else stopMusic();
+  sfx("click");
+});
 document.getElementById("pause-sfx").addEventListener("click",function(){
   sfxOn=!sfxOn;
   refreshPauseLabels();
