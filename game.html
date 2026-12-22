@@ -1051,13 +1051,12 @@ button.menu-next .menu-next-go{float:right;font-family:"Press Start 2P",monospac
   <noscript><div class="home-wrap"><p style="font-weight:800">Per giocare serve JavaScript attivo nel browser.</p></div></noscript>
 </main>
 
-<!-- Pausa dentro il gioco: Riprendi, Musica, Effetti, Diario, Torna al menu -->
+<!-- Pausa dentro il gioco: Riprendi, Effetti, Diario, Torna al menu (niente musica: solo ambiente) -->
 <div id="pause-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="Menu di pausa">
   <div class="pause-panel">
     <div class="pause-kicker">❚❚ PAUSA</div>
     <h2>Palermo: le scelte della memoria</h2>
     <button type="button" class="btn primary" id="pause-resume">▶ Riprendi</button>
-    <button type="button" class="btn" id="pause-music">♪ Musica <span class="state" id="pause-music-state">ON</span></button>
     <button type="button" class="btn" id="pause-sfx">🔊 Effetti <span class="state" id="pause-sfx-state">ON</span></button>
     <button type="button" class="btn gold" id="pause-diary">✎ Diario</button>
     <button type="button" class="btn gold" id="pause-next" hidden>Prossima tappa ▸</button>
@@ -1473,7 +1472,7 @@ loadProgress(); setInterval(saveProgress,2000); window.addEventListener("beforeu
 var diaryOpen=false, diaryPage=0, inFinale=false;
 var paused=false, panelOpen=false;
 var proveOpen=false, proveTab="prove", proveStage=0, proveReturnFocus=null;
-var musicOn=true, sfxOn=true;
+var sfxOn=true; /* niente musica: solo suoni ambiente ed effetti */
 var app = document.getElementById("app");
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function totalCards(){return STAGES.reduce(function(n,s){return n+s.cards.length;},0);}
@@ -1482,15 +1481,25 @@ function updateHud(){
   var cp=document.getElementById("chip-points"); if(cp) cp.innerHTML="✦ VERITÀ <b>"+state.points+"</b>";
 }
 
-/* ================= AUDIO: musica pixel + effetti =================
-   Niente file esterni: una melodia chiptune generata dal browser.
-   Parte solo dopo un tocco (Gioca), come richiedono i telefoni. */
-var audioCtx=null, musicTimer=null, musicStep=0;
+/* ================= AUDIO: solo suoni ambiente + effetti =================
+   Niente musica e niente file esterni: tutto sintetizzato con WebAudio
+   (rumore filtrato, chirp, fruscii) a volume basso. Parte solo dopo il
+   primo tocco/click, come richiedono i telefoni. In pausa si ferma tutto;
+   il pulsante Effetti in pausa accende/spegne ambiente ed effetti. */
+var audioCtx=null, masterGain=null, ambGain=null, sfxGain=null, noiseBuf=null;
+var ambProfile=null, ambNodes=[], ambTimer=null, ambCooldowns={}, stepAcc=0, stepAlt=false;
 function ensureAudio(){
   if(!audioCtx){
     var AC=window.AudioContext||window.webkitAudioContext;
     if(!AC) return null;
     try{ audioCtx=new AC(); }catch(e){ return null; }
+    masterGain=audioCtx.createGain(); masterGain.gain.value=0.55;
+    masterGain.connect(audioCtx.destination);
+    ambGain=audioCtx.createGain(); ambGain.gain.value=0.5; ambGain.connect(masterGain);
+    sfxGain=audioCtx.createGain(); sfxGain.gain.value=0.7; sfxGain.connect(masterGain);
+    var len=audioCtx.sampleRate*2, buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate), d=buf.getChannelData(0), last=0;
+    for(var i=0;i<len;i++){ var w=Math.random()*2-1; last=(last+0.02*w)/1.02; d[i]=last*3.2; } /* rumore rosa-ish */
+    noiseBuf=buf;
   }
   if(audioCtx.state==="suspended"){ var pr=audioCtx.resume(); if(pr&&pr.catch) pr.catch(function(){}); }
   return audioCtx;
@@ -1499,46 +1508,156 @@ function tone(midi,dur,type,vol,delay){
   if(!audioCtx) return;
   var t0=audioCtx.currentTime+(delay||0);
   var osc=audioCtx.createOscillator(), g=audioCtx.createGain();
-  osc.type=type||"square";
+  osc.type=type||"sine";
   osc.frequency.value=440*Math.pow(2,(midi-69)/12);
-  g.gain.setValueAtTime(vol||0.04,t0);
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(vol||0.03,t0+0.015);
   g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
-  osc.connect(g); g.connect(audioCtx.destination);
+  osc.connect(g); g.connect(sfxGain);
   osc.start(t0); osc.stop(t0+dur+0.02);
 }
-/* giro Am - F - C - G: basso + arpeggio leggero, stile videogioco */
-var MUSIC_BARS=[
-  {bass:45,arp:[57,60,64,69,64,60,64,60]},
-  {bass:41,arp:[53,57,60,65,60,57,60,57]},
-  {bass:48,arp:[55,60,64,67,64,60,64,60]},
-  {bass:43,arp:[55,59,62,67,62,59,62,59]}
-];
-function musicTick(){
-  if(!musicOn || !audioCtx) return;
-  var bar=MUSIC_BARS[Math.floor(musicStep/8)%4], st=musicStep%8;
-  if(st===0||st===4) tone(bar.bass,0.42,"triangle",0.055);
-  tone(bar.arp[st],0.2,"square",0.022);
-  musicStep++;
+function noiseBurst(dur,type,freq,q,vol,delay,pan,sweepTo,dest){
+  if(!audioCtx||!noiseBuf) return;
+  var t0=audioCtx.currentTime+(delay||0);
+  var src=audioCtx.createBufferSource(); src.buffer=noiseBuf; src.loop=true;
+  src.playbackRate.value=0.85+Math.random()*0.3;
+  var f=audioCtx.createBiquadFilter(); f.type=type||"lowpass"; f.frequency.setValueAtTime(freq,t0); f.Q.value=q||0.7;
+  if(sweepTo) f.frequency.exponentialRampToValueAtTime(Math.max(40,sweepTo),t0+dur);
+  var g=audioCtx.createGain();
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(vol,t0+Math.min(0.08,dur*0.3));
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  var out=g;
+  if(pan!==undefined&&audioCtx.createStereoPanner){ var p=audioCtx.createStereoPanner(); p.pan.value=Math.max(-1,Math.min(1,pan)); g.connect(p); out=p; }
+  src.connect(f); f.connect(g); out.connect(dest||sfxGain);
+  src.start(t0,Math.random()*1.5); src.stop(t0+dur+0.05);
 }
-function startMusic(){
-  if(!musicOn) return;
+function chirp(f0,f1,dur,vol,delay,pan){
+  if(!audioCtx) return;
+  var t0=audioCtx.currentTime+(delay||0);
+  var osc=audioCtx.createOscillator(), g=audioCtx.createGain();
+  osc.type="sine"; osc.frequency.setValueAtTime(f0,t0);
+  osc.frequency.exponentialRampToValueAtTime(f1,t0+dur);
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(vol,t0+dur*0.3);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  var out=g;
+  if(pan!==undefined&&audioCtx.createStereoPanner){ var p=audioCtx.createStereoPanner(); p.pan.value=pan; g.connect(p); out=p; }
+  osc.connect(g); out.connect(ambGain);
+  osc.start(t0); osc.stop(t0+dur+0.02);
+}
+function ambLoop(type,freq,q,vol,lfoRate,lfoDepth){
+  var src=audioCtx.createBufferSource(); src.buffer=noiseBuf; src.loop=true;
+  src.playbackRate.value=0.8+Math.random()*0.25;
+  var f=audioCtx.createBiquadFilter(); f.type=type; f.frequency.value=freq; f.Q.value=q;
+  var g=audioCtx.createGain(); g.gain.value=vol;
+  src.connect(f); f.connect(g); g.connect(ambGain); src.start(Math.random()*1.5);
+  ambNodes.push(src);
+  if(lfoRate){
+    var lfo=audioCtx.createOscillator(), lg=audioCtx.createGain();
+    lfo.frequency.value=lfoRate; lg.gain.value=lfoDepth;
+    lfo.connect(lg); lg.connect(g.gain); lfo.start(); ambNodes.push(lfo);
+  }
+}
+function stopAmbient(){
+  ambNodes.forEach(function(n){ try{n.stop();}catch(e){} try{n.disconnect();}catch(e){} });
+  ambNodes=[]; ambProfile=null;
+  if(ambTimer){ clearInterval(ambTimer); ambTimer=null; }
+}
+function desiredProfile(){
+  if(!sfxOn||paused||!game||game.preview) return null;
+  var shell=document.getElementById("game-shell");
+  if(!shell||!shell.classList.contains("playing")) return null;
+  if(game.sceneId==="cinisi"&&game.insideRadio) return "radio";
+  if(game.sceneId==="brenta") return "brenta";
+  if(game.sceneId==="aula"||game.sceneId==="pierobon") return "aula";
+  if(game.sceneId==="capaci") return "highway";
+  return "street";
+}
+function startAmbient(){
+  var prof=desiredProfile();
+  if(!prof){ if(ambProfile) stopAmbient(); return; }
+  if(prof===ambProfile&&ambTimer) return;
   if(!ensureAudio()) return;
-  if(musicTimer) return;
-  musicTick();
-  musicTimer=setInterval(musicTick,215);
+  stopAmbient(); ambProfile=prof;
+  if(prof==="street"){ ambLoop("lowpass",320,0.5,0.014,0.07,0.005); ambLoop("highpass",4000,0.5,0.0025); }
+  else if(prof==="highway"){ ambLoop("lowpass",520,0.5,0.022,0.11,0.008); ambLoop("bandpass",900,0.6,0.006,0.05,0.003); }
+  else if(prof==="radio"){ ambLoop("bandpass",1800,0.7,0.011,0.3,0.004); ambLoop("highpass",3500,0.5,0.004);
+    var hum=audioCtx.createOscillator(), hg=audioCtx.createGain(); hum.type="sine"; hum.frequency.value=100; hg.gain.value=0.0025;
+    hum.connect(hg); hg.connect(ambGain); hum.start(); ambNodes.push(hum); }
+  else if(prof==="brenta"){ ambLoop("lowpass",720,0.5,0.02,0.16,0.007); ambLoop("bandpass",1500,0.6,0.005,0.23,0.002); ambLoop("highpass",4500,0.5,0.002); }
+  else if(prof==="aula"){ ambLoop("bandpass",520,0.8,0.009,0.13,0.004); ambLoop("lowpass",240,0.5,0.006); }
+  ambTimer=setInterval(ambientEvents,650);
 }
-function stopMusic(){
-  if(musicTimer){ clearInterval(musicTimer); musicTimer=null; }
+function cool(key,ms){ var now=Date.now(); if(ambCooldowns[key]&&now-ambCooldowns[key]<ms) return false; ambCooldowns[key]=now; return true; }
+function carWhoosh(pan,big){
+  noiseBurst(big?1.5:1.0,"bandpass",big?420:650,1.1,big?0.05:0.035,0,pan,big?150:260,ambGain);
+  noiseBurst(big?1.5:1.0,"lowpass",big?180:300,0.6,big?0.04:0.02,0,pan,null,ambGain);
 }
+function pigeonCoo(pan){
+  chirp(520,430,0.16,0.016,0,pan); chirp(560,450,0.2,0.014,0.2,pan);
+  noiseBurst(0.25,"bandpass",900,1,0.006,0.05,pan,null,ambGain); /* battito d'ali */
+}
+function birdChirp(pan){
+  var f=2400+Math.random()*1400;
+  chirp(f,f*1.25,0.09,0.012,0,pan); chirp(f*1.1,f*0.9,0.11,0.01,0.14,pan);
+  if(Math.random()<0.5) chirp(f,f*1.3,0.08,0.009,0.3,pan);
+}
+function ambientEvents(){
+  if(!ambProfile||paused||!sfxOn){ startAmbient(); return; }
+  var r=Math.random(), pan=Math.random()*1.4-0.7;
+  if((ambProfile==="street"||ambProfile==="highway")&&r<0.4) carWhoosh(pan,Math.random()<0.22);
+  else if(ambProfile==="brenta"&&r<0.55) birdChirp(pan);
+  else if(ambProfile==="brenta"&&r<0.68) carWhoosh(pan,false); /* strada sotto il fiume, lontana */
+  else if(ambProfile==="aula"&&r<0.7){
+    /* mormorio: sillabe indistinte, mai parole */
+    for(var i=0;i<3;i++) chirp(180+Math.random()*160,150+Math.random()*120,0.12,0.006,i*0.16,pan);
+    noiseBurst(0.4,"bandpass",650,1.4,0.005,0,pan,null,ambGain);
+  }
+  else if(ambProfile==="radio"&&r<0.6){
+    noiseBurst(0.18,"bandpass",2200,2,0.012,0,pan,900,ambGain); /* crackle / sintonia */
+    if(Math.random()<0.4) chirp(880,660,0.07,0.004,0.2,pan);
+  }
+  if(game&&(game.sceneId==="albero"||game.sceneId==="capaci")&&r>0.82) pigeonCoo(pan);
+}
+/* chiamato a ogni frame dal motore: passi, auto che passano vicino, piccioni vicini */
+function ambientFrame(dt){
+  if(!sfxOn||paused||diaryOpen){ if(ambProfile&&paused) stopAmbient(); return; }
+  var prof=desiredProfile();
+  if(prof!==ambProfile) startAmbient();
+  if(!ambProfile||!audioCtx||!game||game.preview) return;
+  if(game.moving&&!dlg){
+    stepAcc+=dt;
+    if(stepAcc>0.34){ stepAcc=0; stepAlt=!stepAlt;
+      var inside=game.sceneId==="cinisi"&&game.insideRadio;
+      noiseBurst(0.09,"lowpass",inside?340:(stepAlt?520:450),0.8,inside?0.02:0.026,0,0,null,ambGain);
+    }
+  } else stepAcc=0.2;
+  if(!game.insideRadio&&game.cars){
+    game.cars.forEach(function(car){
+      if(car._sndX!==undefined&&((car._sndX-game.x)*(car.x-game.x)<0)&&cool("car",1400))
+        carWhoosh(car.dir>0?0.6:-0.6,car.lane===1);
+      car._sndX=car.x;
+    });
+    if(Math.abs(game.x-150)<190&&cool("bus",12000)) carWhoosh(-0.5,true); /* autobus in primo piano */
+  }
+  var pigeons={albero:[590],capaci:[540,990]}[game.sceneId]||[];
+  pigeons.forEach(function(px){ if(Math.abs(game.x-px)<130&&cool("pigeon",6000)) pigeonCoo(px>game.x?0.5:-0.5); });
+}
+function unlockAudio(){ if(sfxOn){ ensureAudio(); startAmbient(); } }
+document.addEventListener("pointerdown",unlockAudio);
+document.addEventListener("keydown",unlockAudio);
 function sfx(kind){
   if(!sfxOn) return;
   if(!ensureAudio()) return;
-  if(kind==="click") tone(76,0.07,"square",0.03);
-  else if(kind==="blip") tone(84,0.06,"square",0.02);
-  else if(kind==="proof"){ tone(88,0.1,"triangle",0.05); tone(93,0.14,"triangle",0.05,0.09); tone(100,0.2,"triangle",0.045,0.18); }
-  else if(kind==="ok"){ tone(72,0.14,"square",0.045); tone(76,0.14,"square",0.045,0.12); tone(79,0.24,"square",0.045,0.24); }
-  else if(kind==="no"){ tone(45,0.25,"sawtooth",0.03); tone(43,0.32,"sawtooth",0.03,0.16); }
-  else if(kind==="locked") tone(55,0.16,"square",0.035);
+  if(kind==="click") tone(76,0.07,"sine",0.025);
+  else if(kind==="blip") tone(84,0.06,"sine",0.018);
+  else if(kind==="proof"){ tone(88,0.1,"triangle",0.04); tone(93,0.14,"triangle",0.04,0.09); tone(100,0.2,"triangle",0.035,0.18); }
+  else if(kind==="ok"){ tone(72,0.14,"triangle",0.04); tone(76,0.14,"triangle",0.04,0.12); tone(79,0.24,"triangle",0.04,0.24); }
+  else if(kind==="no"){ tone(45,0.25,"sawtooth",0.022); tone(43,0.32,"sawtooth",0.022,0.16); }
+  else if(kind==="locked") tone(55,0.16,"sine",0.03);
+  else if(kind==="door"){ noiseBurst(0.45,"bandpass",700,2.5,0.03,0,0,320); noiseBurst(0.08,"lowpass",500,1,0.04,0.42); tone(50,0.12,"sine",0.02,0.42); }
+  else if(kind==="diary"){ noiseBurst(0.28,"bandpass",2600,0.8,0.028,0,0,1400); noiseBurst(0.2,"highpass",3000,0.7,0.012,0.08); }
 }
 function stageUnlocked(i){ return i===0 || !!state.done[STAGES[i-1].id]; }
 /* Prossima tappa sempre disponibile dopo la ricostruzione: menu,
@@ -3325,6 +3444,7 @@ function startScene(cfg){
       if(car.dir>0 && car.x>WORLD+160) car.x=-160;
       if(car.dir<0 && car.x<-160) car.x=WORLD+160;
     });
+    ambientFrame(dt); /* passi, auto vicine, cambio ambiente per tappa */
     if(game.preview){
       /* anteprima home: lo studente passeggia da solo */
       game.x+=game.dir*52*dt; game.phase+=dt*9; game.moving=true;
@@ -3433,7 +3553,7 @@ function enterRadioAut(){
   game.outdoorPos={x:game.x,y:game.y,dir:game.dir,cam:game.cam};
   game.insideRadio=true; game.x=480; game.y=238; game.dir=1; game.targetX=null;
   game.cam=game.clampCam(game.x); game.near=-1; game.nearDoor=false;
-  sfx("click");
+  sfx("door"); startAmbient();
   if(!game.radioVisited){
     game.radioVisited=true;
     startDialogue([
@@ -3451,7 +3571,7 @@ function exitRadioAut(){
   var out=game.outdoorPos||{x:477,y:226,dir:1,cam:game.clampCam(477)};
   game.insideRadio=false; game.x=out.x; game.y=out.y; game.dir=out.dir; game.cam=out.cam;
   game.targetX=null; game.near=-1; game.nearExit=false;
-  sfx("click");
+  sfx("door"); startAmbient();
 }
 function gameInteract(){
   if(proveOpen) return; /* pannello Prove e info aperto: prima richiudilo */
@@ -4604,6 +4724,7 @@ function renderDiaryPage(dir){
   initPortraits();
 }
 function openDiary(page){
+  sfx("diary");
   if(typeof page==="number") diaryPage=page;
   diaryOpen=true;
   if(game){ game.keys={}; game.touch={}; }
@@ -4613,6 +4734,7 @@ function openDiary(page){
   document.getElementById("diary-close").focus();
 }
 function closeDiary(){
+  sfx("diary");
   diaryOpen=false;
   document.getElementById("diary-overlay").classList.add("hidden");
   if(paused) document.getElementById("pause-diary").focus();
@@ -4626,6 +4748,7 @@ function flipDiary(dir){
   var next=diaryPage+dir;
   if(next<0||next>=diaryPageCount()) return;
   diaryPage=next;
+  sfx("diary");
   renderDiaryPage(dir);
 }
 
@@ -4752,17 +4875,17 @@ function renderEnding(score){
 var shellEl=document.getElementById("game-shell");
 function enterGameMode(){
   shellEl.classList.add("playing");
-  startMusic();
+  unlockAudio(); /* ambiente dal primo tocco/Gioca, niente musica */
   lastFitW=0; lastFitH=0; setTimeout(refitGame,120);
 }
 function exitGameMode(){
   shellEl.classList.remove("playing");
+  stopAmbient();
 }
 
 /* ================= MENU PAUSA =================
-   Riprendi · Musica On/Off · Effetti On/Off · Diario · Torna al menu */
+   Riprendi · Effetti On/Off (ambiente+effetti, niente musica) · Diario · Torna al menu */
 function refreshPauseLabels(){
-  document.getElementById("pause-music-state").textContent=musicOn?"ON":"OFF";
   document.getElementById("pause-sfx-state").textContent=sfxOn?"ON":"OFF";
   var nb=document.getElementById("pause-next");
   var canNext=!inFinale && state.current!==null && state.current!==undefined &&
@@ -4773,6 +4896,7 @@ function refreshPauseLabels(){
 function openPause(){
   if(paused || !shellEl.classList.contains("playing")) return;
   paused=true;
+  stopAmbient();
   if(game){ game.keys={}; game.touch={}; }
   refreshPauseLabels();
   document.getElementById("pause-overlay").classList.remove("hidden");
@@ -4783,19 +4907,15 @@ function closePause(){
   if(!paused) return;
   paused=false;
   document.getElementById("pause-overlay").classList.add("hidden");
+  startAmbient();
 }
 
 /* ================= AVVIO ================= */
 document.getElementById("pause-resume").addEventListener("click",function(){ sfx("click"); closePause(); });
-document.getElementById("pause-music").addEventListener("click",function(){
-  musicOn=!musicOn;
-  if(musicOn) startMusic(); else stopMusic();
-  refreshPauseLabels(); sfx("click");
-});
 document.getElementById("pause-sfx").addEventListener("click",function(){
   sfxOn=!sfxOn;
   refreshPauseLabels();
-  if(sfxOn) sfx("click");
+  if(sfxOn){ unlockAudio(); sfx("click"); } else stopAmbient();
 });
 document.getElementById("pause-diary").addEventListener("click",function(){
   sfx("click");
