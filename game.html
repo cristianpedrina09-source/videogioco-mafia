@@ -705,6 +705,10 @@ html,body{overflow-x:clip}
 .quiz-progress i.now{background:var(--gold)}
 .quiz-progress span{flex:none;margin-left:5px;font-family:"Press Start 2P",monospace;
   font-size:.6rem;line-height:1.6;color:var(--muted)}
+.quiz-photo{margin:10px 0 2px;border:3px solid #000;border-radius:8px;overflow:hidden;background:#ddd;box-shadow:3px 3px 0 #000}
+.quiz-photo img{display:block;width:100%;height:118px;object-fit:cover}
+.quiz-photo figcaption{padding:5px 9px;background:var(--paper2);font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.quiz-speed{display:inline-block;margin-top:8px;padding:4px 8px;border:2px solid #000;border-radius:999px;background:#fff3bf;font-size:.82rem;font-weight:800}
 .quiz-panel h3{margin:9px 0 12px;font-size:clamp(1.12rem,4.6vw,1.32rem);line-height:1.28}
 .quiz-panel .opts{gap:9px}
 .quiz-panel .opt{padding:11px 13px;font-size:.99rem;line-height:1.38;gap:11px;align-items:center}
@@ -1395,30 +1399,36 @@ var FINALE = {
     ["Tu","Un diario pieno di note e di prove. E una promessa: ricordare, e non restare in silenzio."]
   ],
   quiz:[
-    {q:"In che anno furono uccisi Falcone e Borsellino?",
+    {stage:"Capaci · Via D’Amelio",img:"img2.webp",alt:"Memoriale di Capaci",q:"In che anno furono uccisi Falcone e Borsellino?",
      options:[{t:"1992",ok:true,why:"Giusto: Capaci il 23 maggio 1992, via D'Amelio il 19 luglio 1992."},
               {t:"1993",ok:false,why:"Trabocchetto: nel 1993 fu arrestato Riina. Falcone e Borsellino morirono nel 1992, a 57 giorni di distanza."},
-              {t:"1978",ok:false,why:"Il 1978 è l'anno dell'uccisione di Peppino Impastato. Falcone e Borsellino morirono nel 1992."}]},
-    {q:"Chi rivelò a Falcone che Cosa Nostra è comandata dalla Cupola?",
+              {t:"1978",ok:false,why:"Il 1978 è l'anno dell'uccisione di Peppino Impastato. Falcone e Borsellino morirono nel 1992."},
+              {t:"1990",ok:false,why:"Nel 1990 il Maxiprocesso non era ancora arrivato alla conferma definitiva in Cassazione, giunta nel gennaio 1992. Le stragi furono pochi mesi dopo, nel 1992."}]},
+    {stage:"Aula bunker Ucciardone",img:"img5.webp",alt:"Aula bunker del Maxiprocesso",q:"Chi rivelò a Falcone che Cosa Nostra è comandata dalla Cupola?",
      options:[{t:"Tommaso Buscetta, il pentito",ok:true,why:"Esatto: Buscetta, primo grande collaboratore di giustizia, dal 1984."},
               {t:"Totò Riina",ok:false,why:"Riina era il capo dei Corleonesi e ordinò le stragi: non collaborò mai. Fu Buscetta a parlare."},
-              {t:"Peppino Impastato",ok:false,why:"Impastato denunciava la mafia da Radio Aut e fu ucciso nel 1978. A rivelare la Cupola fu Buscetta."}]},
-    {q:"Come combatteva Peppino Impastato la mafia?",
+              {t:"Peppino Impastato",ok:false,why:"Impastato denunciava la mafia da Radio Aut e fu ucciso nel 1978. A rivelare la Cupola fu Buscetta."},
+              {t:"Giovanni Falcone stesso, inventandola",ok:false,why:"Falcone non inventò la Cupola: raccolse e verificò le rivelazioni di Buscetta, trasformandole in prove per il Maxiprocesso."}]},
+    {stage:"Cinisi · Radio Aut",img:"img4.webp",alt:"Sede di Radio Aut a Cinisi",q:"Come combatteva Peppino Impastato la mafia?",
      options:[{t:"Con Radio Aut: parole, ironia e denunce pubbliche",ok:true,why:"Giusto: rompeva il silenzio facendo nomi e cognomi in diretta."},
               {t:"Da magistrato, con i processi",ok:false,why:"I magistrati erano Falcone e Borsellino. Peppino era un giovane attivista con una radio."},
-              {t:"Nascondendosi in un altro paese",ok:false,why:"Al contrario: restò a Cinisi e parlò in pubblico, sfidando il boss Badalamenti."}]},
-    {q:"Chi ordinò le stragi di Capaci e via D'Amelio?",
+              {t:"Nascondendosi in un altro paese",ok:false,why:"Al contrario: restò a Cinisi e parlò in pubblico, sfidando il boss Badalamenti."},
+              {t:"Solo con volantini anonimi, senza mai esporsi",ok:false,why:"Usava anche volantini e iniziative pubbliche, ma la sua forza era esporsi con nome e voce a Radio Aut, rompendo il silenzio."}]},
+    {stage:"Capaci",img:"img2.webp",alt:"Autostrada e memoriale di Capaci",q:"Chi ordinò le stragi di Capaci e via D'Amelio?",
      options:[{t:"Totò Riina, capo dei Corleonesi",ok:true,why:"Esatto: Riina voleva fermare i magistrati e intimidire lo Stato. Fu arrestato nel 1993."},
               {t:"Felice Maniero",ok:false,why:"Maniero guidava la Mala del Brenta in Veneto. Le stragi del 1992 furono ordinate da Riina."},
-              {t:"Tommaso Buscetta",ok:false,why:"Buscetta collaborava con Falcone dal 1984. A ordinare le stragi fu Riina."}]},
-    {q:"Cosa dimostra la storia della Mala del Brenta?",
+              {t:"Tommaso Buscetta",ok:false,why:"Buscetta collaborava con Falcone dal 1984. A ordinare le stragi fu Riina."},
+              {t:"Gaetano Badalamenti",ok:false,why:"Badalamenti era il boss di Cinisi legato alla morte di Impastato, ma nel 1992 era in carcere negli Stati Uniti: le stragi furono volute da Riina e dai Corleonesi."}]},
+    {stage:"Fiume Brenta, Veneto",img:"img6.webp",alt:"Fiume Brenta e villa veneta",q:"Cosa dimostra la storia della Mala del Brenta?",
      options:[{t:"Che la criminalità organizzata è esistita anche in Veneto, vicino a Cittadella",ok:true,why:"Giusto: la banda di Felice Maniero agiva sulla Riviera del Brenta."},
               {t:"Che la mafia esiste solo in Sicilia",ok:false,why:"È il contrario: la Mala del Brenta dimostra che il fenomeno riguarda anche il Nord."},
-              {t:"Che in Veneto non serve parlare di legalità",ok:false,why:"Al contrario: proprio perché è successo vicino a casa, la legalità ci riguarda da vicino."}]},
-    {q:"Qual è il messaggio dell'Albero Falcone?",
+              {t:"Che in Veneto non serve parlare di legalità",ok:false,why:"Al contrario: proprio perché è successo vicino a casa, la legalità ci riguarda da vicino."},
+              {t:"Che era solo una banda di ladri senza organizzazione",ok:false,why:"La Mala del Brenta era un’organizzazione criminale strutturata, con rapine, sequestri, droga e omicidi: per questo va studiata seriamente."}]},
+    {stage:"Albero Falcone",img:"img1.webp",alt:"Albero Falcone con biglietti e fiori",q:"Qual è il messaggio dell'Albero Falcone?",
      options:[{t:"Ricordare chi ha combattuto la mafia è un modo per dire no alla mafia",ok:true,why:"Esatto: memoria, legalità e coraggio di parlare sono le armi dei cittadini."},
               {t:"Che è meglio dimenticare e non pensarci",ok:false,why:"No: i biglietti sull'albero dicono l'opposto. Ricordare è resistere."},
-              {t:"Che la mafia è già sconfitta per sempre",ok:false,why:"La mafia è stata indebolita, ma la lotta continua: per questo la memoria è importante."}]}
+              {t:"Che la mafia è già sconfitta per sempre",ok:false,why:"La mafia è stata indebolita, ma la lotta continua: per questo la memoria è importante."},
+              {t:"Che basta un monumento e poi non serve fare altro",ok:false,why:"L’Albero vive perché le persone continuano a lasciare messaggi e a scegliere la legalità: la memoria deve diventare comportamento quotidiano."}]}
   ]
 };
 
@@ -1481,16 +1491,17 @@ brenta:[
 
 /* ================= STATO ================= */
 var state = {
-  points:0, done:{}, stars:{}, unlockedCards:[], finaleUnlocked:false, finaleDone:false,
+  points:0, done:{}, stars:{}, unlockedCards:[], finaleUnlocked:false, finaleDone:false, quizAwarded:{},
   current:null, found:[], cineTimer:null, notes:{}, tutorialDone:false, seenIntro:{}
 };
 /* salvataggio progressi sul telefono */
 var SAVE_KEY="videogioco-mafia"+location.pathname;
-function saveProgress(){ try{ var d={points:state.points,done:state.done,stars:state.stars,unlockedCards:state.unlockedCards,finaleUnlocked:state.finaleUnlocked,finaleDone:state.finaleDone,notes:state.notes,tutorialDone:state.tutorialDone,seenIntro:state.seenIntro}; localStorage.setItem(SAVE_KEY,JSON.stringify(d)); }catch(e){} }
+function saveProgress(){ try{ var d={points:state.points,done:state.done,stars:state.stars,unlockedCards:state.unlockedCards,finaleUnlocked:state.finaleUnlocked,finaleDone:state.finaleDone,quizAwarded:state.quizAwarded||{},notes:state.notes,tutorialDone:state.tutorialDone,seenIntro:state.seenIntro}; localStorage.setItem(SAVE_KEY,JSON.stringify(d)); }catch(e){} }
 function loadProgress(){ try{ var d=JSON.parse(localStorage.getItem(SAVE_KEY)||"null"); if(d) Object.assign(state,d); }catch(e){} }
 function clearProgress(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
 loadProgress(); setInterval(saveProgress,2000); window.addEventListener("beforeunload",saveProgress);
 var diaryOpen=false, diaryPage=0, inFinale=false;
+var quizRunPoints=0, quizRunBonus=0, quizTimerId=null;
 var paused=false, panelOpen=false;
 var proveOpen=false, proveTab="prove", proveStage=0, proveReturnFocus=null;
 var sfxOn=true, musicOn=true, musicVolume=60, sfxVolume=70; /* controlli separati: piano molto basso + ambiente/effetti */
@@ -4856,7 +4867,7 @@ function flipDiary(dir){
 
 /* ================= FINALE ================= */
 function startFinale(){
-  inFinale=true;
+  inFinale=true; quizRunPoints=0; quizRunBonus=0;
   enterGameMode();
   setProveVisible(false);
   paused=false;
@@ -4903,31 +4914,53 @@ function quizQuestion(qi,score){
     function(){ showQuizPanel(qi,score); });
 }
 function showQuizPanel(qi,score){
-  /* quiz finale in pannello piccolo centrale, come ricostruzione e
-     diario: domanda e 3 risposte tutte visibili senza scorrere,
-     avanzamento in alto e classe dietro appena scurita */
+  /* quiz finale rafforzato: foto della tappa, 4 risposte mescolate,
+     trabocchetti con spiegazione e bonus velocità senza penalità.
+     I punti di ogni domanda si prendono una sola volta: rigiocare,
+     anche nella libera, non dà punti doppi. */
   var item=FINALE.quiz[qi];
-  var letters=["A","B","C"];
-  var segments=FINALE.quiz.map(function(_,si){
-    return '<i class="'+(si<qi?"done":si===qi?"now":"")+'"></i>';
+  var letters=["A","B","C","D"];
+  var options=item.options.slice();
+  for(var si=options.length-1;si>0;si--){ var sj=Math.floor(Math.random()*(si+1)); var tmp=options[si]; options[si]=options[sj]; options[sj]=tmp; }
+  var segments=FINALE.quiz.map(function(_,i){
+    return '<i class="'+(i<qi?"done":i===qi?"now":"")+'"></i>';
   }).join("");
+  var startedAt=Date.now();
   showScenePanel(
     '<div class="quiz-head"><span class="kicker">Quiz della memoria</span>'+
     '<button type="button" class="quiz-diary-btn" id="btn-q-diary">✎ Diario</button></div>'+
     '<div class="quiz-progress" role="img" aria-label="Domanda '+(qi+1)+' di '+FINALE.quiz.length+'">'+
     segments+'<span>'+(qi+1)+'/'+FINALE.quiz.length+'</span></div>'+
+    '<figure class="quiz-photo"><img src="'+esc(item.img)+'" alt="'+esc(item.alt)+'"><figcaption>'+esc(item.stage)+'</figcaption></figure>'+
+    '<span class="quiz-speed" id="quiz-speed">⚡ Bonus velocità: +5 entro 20s · +3 entro 40s</span>'+
     '<h3>'+esc(item.q)+'</h3>'+
-    '<div class="opts">'+item.options.map(function(o,oi){
+    '<div class="opts">'+options.map(function(o,oi){
       return '<button type="button" class="panel opt" data-opt="'+oi+'"><span class="letter">'+letters[oi]+'</span><span>'+esc(o.t)+'</span></button>';
     }).join("")+'</div><div id="q-feedback"></div>',
     "quiz");
+  if(quizTimerId) clearInterval(quizTimerId);
+  quizTimerId=setInterval(function(){
+    var el=document.getElementById("quiz-speed"); if(!el){ clearInterval(quizTimerId); quizTimerId=null; return; }
+    var sec=Math.floor((Date.now()-startedAt)/1000);
+    el.textContent=sec<20 ? "⚡ Bonus velocità attivo: +5 · "+sec+"s" : sec<40 ? "⚡ Bonus velocità: +3 · "+sec+"s" : "Niente bonus velocità, ma nessun punto perso · "+sec+"s";
+  },500);
   var firstOpt=app.querySelector("[data-opt]");
   if(firstOpt) firstOpt.focus({preventScroll:true});
   document.getElementById("btn-q-diary").addEventListener("click",function(){ openDiary(0); });
-  bindOptions(item.options,function(attempts,fb){
+  bindOptions(options,function(attempts,fb){
+    if(quizTimerId){ clearInterval(quizTimerId); quizTimerId=null; }
     var gained=attempts===1;
-    if(gained && !state.finaleDone) state.points+=10;
+    var elapsed=(Date.now()-startedAt)/1000;
+    var bonus=gained ? (elapsed<=20?5:elapsed<=40?3:0) : 0;
+    if(!state.quizAwarded) state.quizAwarded={};
+    var already=!!state.quizAwarded[qi];
+    var awarded=0;
+    if(gained && !already){
+      awarded=10+bonus; state.points+=awarded; state.quizAwarded[qi]=true; saveProgress();
+    }
+    if(gained){ quizRunPoints+=already?0:10; quizRunBonus+=already?0:bonus; }
     updateHud();
+    fb.innerHTML+='<div class="feedback '+(awarded?"ok":"")+'"><strong>'+(awarded?("✦ +"+awarded+" punti Verità"+(bonus?" (bonus velocità +"+bonus+")":"")):gained?"Già premiata: rigiocare non dà punti doppi.":"Nessun punto, ma la spiegazione resta nel diario della memoria.")+'</strong></div>';
     fb.innerHTML+='<div class="quiz-next"><button type="button" class="btn primary" id="btn-qnext">'+
       (qi===FINALE.quiz.length-1?"Chiudi il quiz ★":"Prossima domanda ▸")+'</button></div>';
     var nextBtn=document.getElementById("btn-qnext");
@@ -4947,23 +4980,25 @@ function renderEnding(score){
   exitGameMode();
   app.className="wrap screen-home";
   state.finaleDone=true; updateHud();
+  var quizStars=score>=5?3:score>=3?2:1;
   var msg=score>=5 ? "Diario completo e memoria di ferro: la classe è pronta a raccontare questa storia."
         : score>=3 ? "Buon lavoro, detective: hai ricostruito i fatti principali. Il diario è completo!"
         : "Diario completo! Rileggi le note nel diario di bordo e riprova il quiz per fissare date e nomi.";
   app.innerHTML = '<div class="menu-wrap">'+
   '<section class="panel menu-hero"><span class="hero-tag">FINALE · PIEROBON DI CITTADELLA</span>'+
   '<h1>La mafia si combatte con la memoria</h1>'+
-  '<p>Hai completato l\'indagine: '+state.unlockedCards.length+'/'+totalCards()+' schede sbloccate, '+state.points+' punti Verità, '+score+'/'+FINALE.quiz.length+' risposte giuste al primo colpo nel quiz finale.</p>'+
+  '<p>Hai completato l\'indagine: '+state.unlockedCards.length+'/'+totalCards()+' schede sbloccate, '+state.points+' punti Verità, '+score+'/'+FINALE.quiz.length+' risposte giuste al primo colpo nel quiz finale, '+quizRunPoints+' punti quiz e '+quizRunBonus+' punti bonus velocità in questa partita.</p>'+
   '<div class="menu-play"><button type="button" class="btn primary big" id="btn-map5">▶ Torna al menu</button>'+
-  '<button type="button" class="btn gold big" id="btn-ending-diary">✎ Diario di bordo</button></div></section>'+
-  '<section class="panel unlock-banner"><div class="big-stars">★★★</div><h2>Indagine completata!</h2>'+
+  '<button type="button" class="btn gold big" id="btn-ending-diary">✎ Diario di bordo</button>'+'<button type="button" class="btn big" id="btn-replay-quiz">↺ Rigioca il quiz</button></div><p>Rigiocare allena la memoria, ma non dà punti doppi.</p></section>'+
+  '<section class="panel unlock-banner"><div class="big-stars">'+('★★★'.slice(0,quizStars))+('☆☆☆'.slice(0,3-quizStars))+'</div><h2>Indagine completata!</h2>'+
   '<p>'+esc(msg)+'<br><br><strong>Il messaggio da portare in classe:</strong> Falcone, Borsellino e Impastato ci insegnano che la mafia si combatte con la memoria, la legalità e il coraggio di parlare — a Palermo come a Cittadella.</p></section>'+
   '<section class="panel"><h2>Nomi da ricordare</h2><ul class="names-list"><li>Giovanni Falcone e Francesca Morvillo</li><li>Paolo Borsellino ed Emanuela Loi</li><li>Peppino Impastato</li><li>Agenti di scorta: Antonio Montinaro, Rocco Dicillo, Vito Schifani, Agostino Catalano, Vincenzo Li Muli, Walter Eddie Cosina, Claudio Traina</li></ul></section>'+
   '<div class="actions"><button type="button" class="btn" id="btn-restart">↺ Ricomincia il gioco</button></div></div>';
   document.getElementById("btn-map5").addEventListener("click",renderHome);
   document.getElementById("btn-ending-diary").addEventListener("click",function(){ sfx("click"); openDiary(0); });
+  document.getElementById("btn-replay-quiz").addEventListener("click",function(){ sfx("click"); startFinale(); });
   document.getElementById("btn-restart").addEventListener("click",function(){
-    clearProgress(); state={points:0,done:{},stars:{},unlockedCards:[],finaleUnlocked:false,finaleDone:false,current:null,found:[],cineTimer:null,notes:{},tutorialDone:false,seenIntro:{}}; diaryPage=0;
+    clearProgress(); state={points:0,done:{},stars:{},unlockedCards:[],finaleUnlocked:false,finaleDone:false,quizAwarded:{},current:null,found:[],cineTimer:null,notes:{},tutorialDone:false,seenIntro:{}}; diaryPage=0;
     renderHome();
   });
   scrollTop();
