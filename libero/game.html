@@ -1258,7 +1258,7 @@ var STAGES = [
      text:"Peppino denunciava Tano Badalamenti, potente boss di Cosa Nostra che viveva a Cinisi. Lo faceva pur sapendo che anche suo padre era vicino alla mafia: scelse di rompere con quel mondo.",
      fact:"Fatto chiave: Impastato scelse la legalità anche contro la sua stessa famiglia.",
      spot:{x:28,y:58}},
-    {icon:"🎙️",tag:"Oggetto",title:"Il microfono sul tavolo",short:"In vetrina, nello studio: 9 maggio 1978.",
+    {icon:"🎙️",tag:"Oggetto",title:"Il microfono sul tavolo",short:"Sul tavolo della piccola sede: 9 maggio 1978.",
      text:"Nella notte tra l'8 e il 9 maggio 1978 Peppino fu ucciso dalla mafia, che cercò di farlo sembrare un incidente. La verità emerse solo molti anni dopo, grazie alla madre Felicia che non smise mai di chiedere giustizia.",
      fact:"Fatto chiave: ucciso il 9 maggio 1978; la madre Felicia lottò per la verità.",
      spot:{x:74,y:36}}
@@ -1438,7 +1438,7 @@ cinisi:[
  {brief:"Perché conta: Peppino scelse la legalità anche contro la sua stessa famiglia. Oggi: dire no può costare, anche quando il gruppo spinge al silenzio.",
   deep:"Il volantino sul muro denuncia Tano Badalamenti, potente boss di Cosa Nostra che viveva a Cinisi. Peppino lo sfidava in pubblico pur sapendo che anche suo padre era vicino alla mafia: scelse di rompere con quel mondo.\n\nQuesto rende la sua storia diversa da quella dei magistrati: non aveva una carica dello Stato, era un giovane del paese. La sua scelta insegna che la legalità non è automatica e non dipende dalla famiglia in cui nasci: è una decisione personale. Anche oggi, quando un gruppo spinge a coprire un torto o a ridere di chi è debole, scegliere da che parte stare è una decisione vera, non scontata."},
  {brief:"Perché conta: la verità su Peppino emerse grazie a chi non smise di chiederla. Oggi: cercare la verità, anche dopo anni, è giustizia.",
-  deep:"Il microfono sul tavolo, visibile dalla vetrina dello studio, ricorda l'ultima parte della storia: nella notte tra l'8 e il 9 maggio 1978 Peppino Impastato fu ucciso dalla mafia, a 30 anni. Gli assassini cercarono di farlo sembrare un incidente.\n\nLa verità emerse solo molti anni dopo, grazie alla madre Felicia, che non smise mai di chiedere giustizia e di raccontare chi era suo figlio. È una lezione teorica importante: la mafia cerca anche di cancellare o falsare la memoria. Per questo documenti, testimonianze e memoria pubblica contano: senza verità, non c'è giustizia completa."}
+  deep:"Il microfono sul tavolo, dentro la piccola sede di Radio Aut, ricorda l'ultima parte della storia: nella notte tra l'8 e il 9 maggio 1978 Peppino Impastato fu ucciso dalla mafia, a 30 anni. Gli assassini cercarono di farlo sembrare un incidente.\n\nLa verità emerse solo molti anni dopo, grazie alla madre Felicia, che non smise mai di chiedere giustizia e di raccontare chi era suo figlio. È una lezione teorica importante: la mafia cerca anche di cancellare o falsare la memoria. Per questo documenti, testimonianze e memoria pubblica contano: senza verità, non c'è giustizia completa."}
 ],
 aula:[
  {brief:"Perché conta: nell'aula bunker la mafia finì alla sbarra, davanti ai giudici. Oggi: anche i boss devono rispondere in tribunale, come tutti.",
@@ -2562,7 +2562,7 @@ function foregroundDepth(sceneId){
     albero:[["memorial",220],["pigeons",236],["shopkeeper",216]],
     capaci:[["memorial",232],["edicola",228],["signpost",234],["highway",234],["pigeons",236]],
     damelio:[["memorial",224]],
-    cinisi:[["table",232],["scooter",238],["flyer",300]],
+    cinisi:(game&&game.insideRadio)?[["peppino",230],["table",238]]:[["scooter",238],["flyer",300]],
     brenta:[["sign1",238],["fence",222],["ducks",240],["bike",236],["sign2",238]]
   }[sceneId]||[];
 }
@@ -2618,25 +2618,37 @@ function drawForeground(ctx,cam,t,sceneId,onlyId){
     R(ctx,766-cam,210,10,6,"#5a3d26");
     }
   }else if(sceneId==="cinisi"){
+    if(item("peppino")){
+    /* Peppino seduto al microfono, dentro la vera piccola Radio Aut */
+    R(ctx,884-cam,232,54,6,"rgba(0,0,0,.28)");
+    R(ctx,902-cam,196,34,38,"#7a4a34"); R(ctx,902-cam,196,34,7,"#96603f"); /* giacca */
+    R(ctx,914-cam,202,10,24,"#f6eeda"); /* camicia */
+    R(ctx,906-cam,168,27,29,"#eeb98e"); R(ctx,906-cam,168,27,8,"#2e2620"); /* testa/capelli */
+    R(ctx,904-cam,176,6,18,"#2e2620"); R(ctx,929-cam,176,5,16,"#2e2620");
+    R(ctx,912-cam,184,4,4,"#141a28"); R(ctx,924-cam,184,4,4,"#141a28");
+    R(ctx,910-cam,192,18,5,"#4a2f1d"); /* barba */
+    R(ctx,930-cam,205,34,9,"#7a4a34"); R(ctx,958-cam,208,12,8,"#eeb98e"); /* braccio verso mixer */
+    R(ctx,896-cam,228,42,8,"#2b3442"); R(ctx,900-cam,234,8,10,"#22262f"); R(ctx,926-cam,234,8,10,"#22262f");
+    }
     if(item("table")){
-    /* tavolo Radio Aut vero, profondita' vera: piano, gambe, microfono, mixer, cuffie */
-    R(ctx,1000-cam,232,142,6,"rgba(0,0,0,.25)");
-    R(ctx,1012-cam,206,8,28,"#5a3d26"); R(ctx,1122-cam,206,8,28,"#5a3d26");
-    R(ctx,1002-cam,196,138,10,"#8a5a34"); R(ctx,1002-cam,196,138,3,"#a8703e");
-    R(ctx,1074-cam,158,6,38,"#cfd4d8");                 /* asta microfono */
-    R(ctx,1062-cam,138,30,24,"#4a5262");                /* microfono */
-    R(ctx,1065-cam,142,24,5,"#8b93a3"); R(ctx,1065-cam,150,24,4,"#2e3442");
-    R(ctx,1018-cam,180,42,16,"#e0a32e");                /* mixer */
+    /* tavolo vero dentro la sede: piano, gambe, microfono, mixer, cuffie, fogli */
+    R(ctx,798-cam,240,330,7,"rgba(0,0,0,.25)");
+    R(ctx,818-cam,214,10,28,"#5a3d26"); R(ctx,1094-cam,214,10,28,"#5a3d26");
+    R(ctx,806-cam,202,316,13,"#8a5a34"); R(ctx,806-cam,202,316,4,"#a8703e");
+    R(ctx,972-cam,158,7,45,"#cfd4d8");                 /* asta microfono */
+    R(ctx,958-cam,132,36,29,"#4a5262");                /* microfono */
+    R(ctx,962-cam,137,28,6,"#8b93a3"); R(ctx,962-cam,147,28,5,"#2e3442");
+    R(ctx,1018-cam,178,58,24,"#e0a32e");                /* mixer */
     ctx.fillStyle="#141a28";
-    for(var mx2=0;mx2<5;mx2++) ctx.fillRect(1023+mx2*7-cam,184,4,8);
-    R(ctx,1102-cam,182,30,14,"#2e3442");                /* cuffie */
-    R(ctx,1106-cam,178,22,6,"#141a28");
-    R(ctx,1068-cam,188,34,7,"#f6eeda");                 /* fogli della diretta */
-    ctx.fillStyle="#4a5262"; ctx.fillRect(1072-cam,190,24,2); ctx.fillRect(1072-cam,193,18,2);
-    if(Math.floor(t*1.6)%2===0) R(ctx,1118-cam,164,12,12,"#e04a3a"); /* spia ON AIR sul tavolo */
-    R(ctx,1114-cam,176,20,5,"#141a28");
-    R(ctx,1048-cam,206,34,6,"#5a3d26"); R(ctx,1052-cam,212,6,20,"#3d2817"); R(ctx,1072-cam,212,6,20,"#3d2817"); /* sedia */
-    ctx.strokeStyle="#141a28"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(1077-cam,196); ctx.quadraticCurveTo(1096-cam,214,1128-cam,204); ctx.stroke(); /* cavo */
+    for(var mx2=0;mx2<7;mx2++) ctx.fillRect(1024+mx2*7-cam,183,4,13);
+    R(ctx,1088-cam,184,34,18,"#2e3442");                /* cuffie */
+    R(ctx,1093-cam,178,24,7,"#141a28");
+    R(ctx,846-cam,190,46,10,"#f6eeda");                 /* fogli della diretta */
+    ctx.fillStyle="#4a5262"; ctx.fillRect(851-cam,193,34,2); ctx.fillRect(851-cam,197,26,2);
+    R(ctx,902-cam,188,38,9,"#efe2c8"); ctx.fillStyle="#4a5262"; ctx.fillRect(907-cam,191,27,2);
+    if(Math.floor(t*1.6)%2===0) R(ctx,1050-cam,156,13,13,"#e04a3a"); /* spia ON AIR */
+    R(ctx,1042-cam,170,29,6,"#141a28");
+    ctx.strokeStyle="#141a28"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(976-cam,202); ctx.quadraticCurveTo(1010-cam,226,1062-cam,208); ctx.stroke(); /* cavo */
     }
     if(item("scooter")) scooter(ctx,1246-cam,234,"#e0a32e");
     if(item("flyer")){
@@ -2658,6 +2670,60 @@ function drawForeground(ctx,cam,t,sceneId,onlyId){
     if(item("bike")) drawBicycle(ctx,796-cam,232,"#1f7a72");
     if(item("sign2")) drawSignpost(ctx,1286-cam,244,[["PADOVA",-1,"#2e5a8a"],["VENEZIA",1,"#2e5a8a"]]);
   }
+}
+
+/* Interno vero e piccolo di Radio Aut: stanza povera degli anni Settanta,
+   ridisegnata in codice pixel art. Il tavolo sta qui, non in strada. */
+function drawRadioInterior(ctx,cam,t){
+  R(ctx,0,0,VW,214,"#e8dcc0"); R(ctx,0,0,VW,24,"#8a6a4a");
+  ctx.fillStyle="rgba(90,61,38,.35)";
+  for(var bx=30;bx<WORLD;bx+=150) ctx.fillRect(bx-cam,18,12,22); /* travi */
+  ctx.fillStyle="rgba(0,0,0,.07)";
+  for(var yy=42;yy<214;yy+=18) ctx.fillRect(0,yy,VW,2);
+  for(var xx=0;xx<VW;xx+=54) ctx.fillRect(xx-(cam%54),24,2,190);
+  /* pavimento a piastrelle siciliane, ci si cammina sopra */
+  R(ctx,0,214,VW,VH-214,"#b98a58"); R(ctx,0,214,VW,5,"#8a5a34");
+  ctx.fillStyle="rgba(90,61,38,.35)";
+  for(var fy=232;fy<VH;fy+=18) ctx.fillRect(0,fy,VW,2);
+  for(var fx=0;fx<VW;fx+=46) ctx.fillRect(fx-(cam%46),214,2,VH-214);
+  ctx.fillStyle="rgba(194,59,46,.35)";
+  for(var tx=23;tx<VW;tx+=92) ctx.fillRect(tx-(cam%92),240,18,12);
+  /* pareti laterali della stanza piccola */
+  R(ctx,120-cam,24,14,238,"#cbb28a"); R(ctx,1206-cam,24,14,238,"#cbb28a");
+  /* porta di uscita a sinistra */
+  R(ctx,196-cam,104,58,110,"#e8e2d2"); R(ctx,202-cam,110,46,104,"#5a3d26");
+  R(ctx,207-cam,116,16,34,"#f2c96b"); R(ctx,227-cam,116,16,34,"#d8a24a");
+  R(ctx,240-cam,164,5,5,"#f2c94c"); R(ctx,190-cam,212,70,6,"#9aa0a8");
+  signText(ctx,225-cam,88,"USCITA","#141a28","#f2c94c",9);
+  /* insegna e frequenza */
+  R(ctx,348-cam,42,190,48,"#141a28"); R(ctx,353-cam,47,180,38,"#c23b2e");
+  ctx.fillStyle="#fff"; ctx.font="bold 25px 'Courier New',monospace"; ctx.textAlign="center";
+  ctx.fillText("RADIO AUT",443-cam,72); ctx.textAlign="left";
+  ctx.fillStyle="#f6eeda"; ctx.font="bold 10px 'Courier New',monospace"; ctx.textAlign="center";
+  ctx.fillText("98.8 MHz",443-cam,104); ctx.textAlign="left";
+  /* volantini e manifesti sul muro */
+  drawFlyer(ctx,586-cam,132,t,true); drawFlyer(ctx,634-cam,140,t,false); drawFlyer(ctx,680-cam,132,t,true);
+  R(ctx,720-cam,92,86,58,"#f6eeda"); R(ctx,720-cam,92,86,10,"#141a28");
+  ctx.fillStyle="#c23b2e"; ctx.font="bold 13px 'Courier New',monospace"; ctx.textAlign="center";
+  ctx.fillText("ONDA PAZZA",763-cam,122);
+  ctx.fillStyle="#4a5262"; ctx.font="bold 8px 'Courier New',monospace";
+  ctx.fillText("PAROLE LIBERE",763-cam,138); ctx.textAlign="left";
+  /* finestra con luce calda */
+  R(ctx,1018-cam,48,132,92,"#5a3a24"); R(ctx,1025-cam,55,118,78,"#f7d154");
+  R(ctx,1025-cam,55,30,78,"#f6eeda"); R(ctx,1113-cam,55,30,78,"#efe2c8");
+  R(ctx,1081-cam,55,6,78,"#5a3a24"); R(ctx,1025-cam,91,118,5,"#5a3a24");
+  ctx.fillStyle="rgba(247,209,84,.20)"; ctx.beginPath();
+  ctx.moveTo(1025-cam,133); ctx.lineTo(1143-cam,133); ctx.lineTo(1190-cam,240); ctx.lineTo(960-cam,240); ctx.closePath(); ctx.fill();
+  /* scaffale povero con nastri, dischi e radio di riserva */
+  R(ctx,330-cam,150,150,8,"#8a5a34"); R(ctx,338-cam,158,8,34,"#5a3d26"); R(ctx,464-cam,158,8,34,"#5a3d26");
+  for(var tp=0;tp<7;tp++){ R(ctx,340+tp*18-cam,126,13,24,["#c23b2e","#2e5a8a","#e0a32e","#3e7d3a"][tp%4]); }
+  R(ctx,452-cam,118,34,32,"#4a5262"); ctx.strokeStyle="#141a28"; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.arc(469-cam,134,10,0,Math.PI*2); ctx.stroke();
+  /* sedia vuota e cavi sul pavimento */
+  R(ctx,760-cam,202,38,7,"#5a3d26"); R(ctx,764-cam,209,6,28,"#3d2817"); R(ctx,788-cam,209,6,28,"#3d2817");
+  R(ctx,760-cam,174,7,30,"#5a3d26"); R(ctx,760-cam,174,34,6,"#5a3d26");
+  ctx.strokeStyle="rgba(20,26,40,.75)"; ctx.lineWidth=2; ctx.beginPath();
+  ctx.moveTo(820-cam,238); ctx.quadraticCurveTo(930-cam,254,1040-cam,240); ctx.stroke();
 }
 
 /* --- le 6 scene moderne, una per tappa --- */
@@ -2724,8 +2790,9 @@ var SCENES = {
       /* finestra e saracinesca animate rimosse su richiesta */
       R(ctx,946-cam,200,54,16,"#a8895e"); R(ctx,946-cam,200,54,4,"#c2a878");
     }},
-  cinisi:{ ground:"street", walk:[202,240], proofX:[470,780,1080], npcs:4,
+  cinisi:{ ground:"street", walk:[202,240], proofX:[430,620,976], npcs:4,
     draw:function(ctx,cam,t){
+      if(game && game.insideRadio){ drawRadioInterior(ctx,cam,t); return; }
       drawSky(ctx,cam,t,["#5fa8cf","#86c4e0","#aedcf0","#d8f0f8"]);
       streetRow(ctx,cam,[
         [-60,240,122,"#e8cf9f","#b89a6e",{doorAt:1,shutter:"#3e7d6b",roof:"#b3552e"}],
@@ -2760,19 +2827,22 @@ var SCENES = {
       R(ctx,606-cam,126,42,28,"#2e3442"); R(ctx,609-cam,129,36,22,"#f2c94c");
       ctx.fillStyle="#141a28"; ctx.font="bold 7px 'Courier New',monospace"; ctx.textAlign="center";
       ctx.fillText("RADIO",627-cam,138); ctx.fillText("AUT",627-cam,147); ctx.textAlign="left";
+      /* porta vera della sede: da qui, con ESAMINA, si entra nella radio */
+      R(ctx,456-cam,116,42,56,"#e8e2d2"); R(ctx,460-cam,120,34,52,"#3d2817");
+      R(ctx,464-cam,124,26,48,"#6e4a2e"); R(ctx,467-cam,128,9,17,"#f2c96b"); R(ctx,479-cam,128,9,17,"#d8a24a");
+      R(ctx,488-cam,148,4,4,"#f2c94c"); R(ctx,452-cam,170,50,5,"#9aa0a8");
       signText(ctx,300-cam,96,"CINISI","#2e5a8a","#ffffff",11);
       streetProps(ctx,cam,t,90);
       /* volantino attaccato al muro della sede */
       drawFlyer(ctx,780-cam,140,t,true);
       drawFlyer(ctx,828-cam,146,t,false); drawFlyer(ctx,874-cam,140,t,true);
-      /* studio in vetrina: tavolo, microfono, cuffie, spia ON AIR */
+      /* finestra calda della sede: il tavolo radio sta dentro, non in strada */
       R(ctx,1002-cam,100,156,72,"#141a28"); R(ctx,1006-cam,104,148,64,"#5a3a24"); R(ctx,1010-cam,108,140,56,"#f2c96b");
-      R(ctx,1006-cam,104,148,18,"#8a5a34");
-      R(ctx,1014-cam,108,34,10,"#9fd0e4");
-      if(Math.floor(t*1.6)%2===0) R(ctx,1118-cam,108,9,9,"#e04a3a");
+      R(ctx,1010-cam,108,34,56,"#f6eeda"); R(ctx,1116-cam,108,34,56,"#efe2c8");
+      R(ctx,1076-cam,108,5,56,"#5a3a24"); R(ctx,1010-cam,134,140,4,"#5a3a24");
+      if(Math.floor(t*1.6)%2===0) R(ctx,1118-cam,112,9,9,"#e04a3a");
       ctx.fillStyle="#ff8a7a"; ctx.font="bold 8px 'Courier New',monospace";
-      ctx.fillText("ON AIR",1092-cam,116);
-      /* tavolo con microfono e scooter: oggetti veri con profondita', vedi drawForeground */
+      ctx.fillText("ON AIR",1092-cam,120);
       bench(ctx,640-cam,214);
       /* easter egg: volantino che si stacca e cade */
       var fall=((t*26)%120);
@@ -3101,6 +3171,10 @@ function drawObjectiveArrow(ctx,cam,t,sc){
   for(var i=0;i<game.proofs.length;i++){
     if(game.found.indexOf(i)<0){ target=game.proofs[i]; break; }
   }
+  if(game.sceneId==="cinisi" && !game.insideRadio){
+    if(target<0) return;
+    target=477; /* fuori indica la porta: le prove sono dentro Radio Aut */
+  }
   if(target<0) return; /* tutte raccolte: nessuna freccetta */
   if(Math.abs(target-game.x)<46) return; /* arrivato: sparisce */
   var reduce=!!(window.matchMedia &&
@@ -3167,7 +3241,7 @@ function startScene(cfg){
     x:cfg.startX||250, y:(sc.walk[0]+sc.walk[1])/2+8, dir:1, phase:0, moving:false,
     cam:0, keys:{}, touch:{}, targetX:null, targetY:null, near:-1,
     proofs:proofX, found:cfg.found||[], onExamine:cfg.onExamine||null,
-    preview:!!cfg.preview, npcs:npcs, cars:cars, raf:null, last:performance.now(), t:0, dlgShift:0
+    preview:!!cfg.preview, npcs:npcs, cars:cars, raf:null, last:performance.now(), t:0, dlgShift:0, insideRadio:false, radioVisited:false, outdoorPos:null, nearDoor:false, nearExit:false
   };
   if(cfg.preview){ game.x=470; }
   game.cam = clampCam(game.x);
@@ -3196,8 +3270,9 @@ function startScene(cfg){
       var wx=game.cam+(e.clientX-r.left)/r.width*VW;
       var wy=(e.clientY-r.top)/r.height*VH;
       /* il tocco fa solo camminare fin li': esaminare lo decide il giocatore */
-      game.targetX=Math.max(60,Math.min(WORLD-50,wx));
-      game.targetY=Math.max(sc.walk[0],Math.min(sc.walk[1],wy));
+      var inside=game.sceneId==="cinisi"&&game.insideRadio;
+      game.targetX=Math.max(inside?165:60,Math.min(inside?1175:WORLD-50,wx));
+      game.targetY=Math.max(inside?202:sc.walk[0],Math.min(inside?262:sc.walk[1],wy));
     });
   }
   function frame(now){
@@ -3248,8 +3323,9 @@ function startScene(cfg){
     game.moving=!!(mx||my);
     if(game.moving){
       var prevX=game.x, prevY=game.y;
-      var nx=Math.max(46,Math.min(WORLD-40,game.x+mx*148*dt));
-      var ny=Math.max(sc2.walk[0],Math.min(sc2.walk[1],game.y+my*74*dt));
+      var insideRadio=game.sceneId==="cinisi"&&game.insideRadio;
+      var nx=Math.max(insideRadio?165:46,Math.min(insideRadio?1175:WORLD-40,game.x+mx*148*dt));
+      var ny=Math.max(insideRadio?202:sc2.walk[0],Math.min(insideRadio?262:sc2.walk[1],game.y+my*74*dt));
       /* Oggetti veri: impronta stretta a terra [x1,x2,y1,y2]. Non ci si
          cammina sopra, ma si passa sia DIETRO (y<y1, marciapiede) sia
          DAVANTI (y>y2, verso la strada). Assi separati: scivola lungo
@@ -3257,7 +3333,7 @@ function startScene(cfg){
       var MEM={albero:[[720,800,212,222]],
                capaci:[[360,500,226,234],[852,940,220,230],[1004,1018,228,236],[1064,1078,228,236],[1144,1162,228,236]],
                damelio:[[694,846,216,226]],
-               cinisi:[[996,1146,224,234]]}[game.sceneId]||[];
+               cinisi:(game.insideRadio?[[800,1126,226,240]]:[])}[game.sceneId]||[];
       function hitsObj(x,y){ return MEM.some(function(z){ return x>z[0]&&x<z[1]&&y>z[2]&&y<z[3]; }); }
       if(hitsObj(prevX,prevY) || !hitsObj(nx,ny)){ game.x=nx; game.y=ny; }
       else if(!hitsObj(nx,prevY)){ game.x=nx; }
@@ -3269,8 +3345,11 @@ function startScene(cfg){
     /* prova vicina: dato solo interno; la piccola freccetta indica
        solo dove andare, mai di premere ESAMINA: decide il giocatore */
     var near=-1;
-    game.proofs.forEach(function(px,pi){ if(Math.abs(px-game.x)<46) near=pi; });
+    if(game.sceneId!=="cinisi" || game.insideRadio)
+      game.proofs.forEach(function(px,pi){ if(Math.abs(px-game.x)<46) near=pi; });
     game.near=near;
+    game.nearDoor=game.sceneId==="cinisi"&&!game.insideRadio&&Math.abs(game.x-477)<54;
+    game.nearExit=game.sceneId==="cinisi"&&game.insideRadio&&Math.abs(game.x-225)<54;
   }
   function draw(){
     var ctx2=game.ctx, cam=Math.round(game.cam), t=game.t, sc3=game.scene;
@@ -3278,18 +3357,19 @@ function startScene(cfg){
     if(game.dlgShift>0.5){ R(ctx2,0,0,VW,VH,"#101623"); ctx2.save(); ctx2.translate(0,-game.dlgShift); }
     camSeedOffset=cam;
     sc3.draw(ctx2,cam,t);
-    drawGround(ctx2,cam,t,sc3.ground);
+    if(!(game.sceneId==="cinisi"&&game.insideRadio)) drawGround(ctx2,cam,t,sc3.ground);
     /* nessun cerchio sulla strada: indica la strada solo la freccetta dorata */
     /* personaggi e prove ordinati per profondità */
     var actors=[];
-    game.npcs.forEach(function(n){ actors.push({y:n.y,kind:"npc",n:n}); });
+    if(!(game.sceneId==="cinisi"&&game.insideRadio))
+      game.npcs.forEach(function(n){ actors.push({y:n.y,kind:"npc",n:n}); });
     actors.push({y:game.y,kind:"player"});
     /* oggetti veri con profondita' vera, ordinati per y di base insieme
        a protagonista e passanti: dietro coprono i piedi, davanti restano dietro */
     foregroundDepth(game.sceneId).forEach(function(o){ actors.push({y:o[1],kind:"fg",id:o[0]}); });
     actors.sort(function(a,b){return a.y-b.y;});
     /* colonnine sul cordolo */
-    if(sc3.ground==="street"||sc3.ground==="highway"){
+    if((sc3.ground==="street"||sc3.ground==="highway")&&!game.insideRadio){
       for(var bo=120;bo<WORLD;bo+=190){
         var bsx=bo-cam; if(bsx<-16||bsx>VW+16) continue;
         R(ctx2,bsx-3,222,7,20,"#2e3442"); R(ctx2,bsx-3,226,7,4,"#f2c94c"); R(ctx2,bsx-4,240,9,3,"#141a28");
@@ -3299,7 +3379,8 @@ function startScene(cfg){
       if(a.kind==="fg"){ drawForeground(ctx2,cam,t,game.sceneId,a.id); }
       else if(a.kind==="player"){
         /* il ragazzo e' piu' basso dei passanti adulti, in ogni punto del marciapiede */
-        var ps=0.56+((game.y-sc3.walk[0])/(sc3.walk[1]-sc3.walk[0]))*0.13;
+        var walkRange=game.insideRadio?[202,262]:sc3.walk;
+        var ps=0.56+((game.y-walkRange[0])/(walkRange[1]-walkRange[0]))*0.13;
         var look=Object.assign({},PLAYER_LOOK,{scale:ps});
         person(ctx2,game.x-cam,game.y,game.dir,game.phase,game.moving,look);
       }else{
@@ -3310,20 +3391,47 @@ function startScene(cfg){
       }
     });
     /* autobus in primo piano: copre chi ci passa dietro */
-    if(sc3.ground!=="interior" && sc3.ground!=="classroom") schoolBus(ctx2,26-cam,248);
+    if(!game.insideRadio && sc3.ground!=="interior" && sc3.ground!=="classroom") schoolBus(ctx2,26-cam,248);
     /* auto veloci sulla strada, in primo piano */
-    game.cars.forEach(function(car){ var y=car.lane?297:270, s=car.lane?1.5:1.08; modernCar(ctx2,car.x-cam,y,car.color,car.dir,s); });
+    if(!game.insideRadio) game.cars.forEach(function(car){ var y=car.lane?297:270, s=car.lane?1.5:1.08; modernCar(ctx2,car.x-cam,y,car.color,car.dir,s); });
     drawObjectiveArrow(ctx2,cam,t,sc3);
     if(game.dlgShift>0.5) ctx2.restore();
   }
   draw();
   game.raf=requestAnimationFrame(frame);
 }
+function enterRadioAut(){
+  if(!game || game.sceneId!=="cinisi" || game.insideRadio) return;
+  game.outdoorPos={x:game.x,y:game.y,dir:game.dir,cam:game.cam};
+  game.insideRadio=true; game.x=320; game.y=238; game.dir=1; game.targetX=null;
+  game.cam=game.clampCam(game.x); game.near=-1; game.nearDoor=false;
+  sfx("click");
+  if(!game.radioVisited){
+    game.radioVisited=true;
+    startDialogue([
+      ["Tu","È piccola davvero… una stanza, un tavolo, un microfono."],
+      ["Peppino Impastato","Benvenuto a Radio Aut. Da qui denunciamo la mafia facendo nomi e cognomi, con ironia e coraggio."],
+      ["Tu","Posso guardare i volantini e provare a trasmettere?"],
+      ["Peppino Impastato","Certo. Le parole libere sono la nostra forza: indaga e scegli parole coraggiose."]
+    ]);
+  }else{
+    startDialogue([["Peppino Impastato","Di nuovo dentro Radio Aut: il microfono è pronto."]]);
+  }
+}
+function exitRadioAut(){
+  if(!game || game.sceneId!=="cinisi" || !game.insideRadio) return;
+  var out=game.outdoorPos||{x:477,y:226,dir:1,cam:game.clampCam(477)};
+  game.insideRadio=false; game.x=out.x; game.y=out.y; game.dir=out.dir; game.cam=out.cam;
+  game.targetX=null; game.near=-1; game.nearExit=false;
+  sfx("click");
+}
 function gameInteract(){
   if(proveOpen) return; /* pannello Prove e info aperto: prima richiudilo */
   if(dlg){ advanceDialogue(); return; }
   if(panelOpen) return;
   if(!game || game.preview) return;
+  if(game.nearDoor){ enterRadioAut(); return; }
+  if(game.nearExit){ exitRadioAut(); return; }
   if(game.near>=0 && game.onExamine) game.onExamine(game.near);
   /* lontano da tutto non succede niente: la freccetta indica solo
      dove andare, non dice mai di premere il tasto */
@@ -4170,7 +4278,7 @@ function awardClue(i,ci){
   var rb=document.getElementById("btn-reconstruct");
   if(rb && state.found.length>=3 && !state.done[s.id]) rb.hidden=false;
   /* la prova si racconta in dialogo, dentro la scena */
-  var speaker=(c.tag==="Testimone") ? "Testimone" : "Guida";
+  var speaker=(s.id==="cinisi") ? "Peppino Impastato" : (c.tag==="Testimone") ? "Testimone" : "Guida";
   var lines=[["Tu",c.icon+" "+c.title+" — "+c.short]];
   lines=lines.concat(splitLines(speaker,c.text));
   /* approfondimento breve nel gioco; quello lungo e' nel diario */
