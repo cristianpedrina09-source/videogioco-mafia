@@ -2825,24 +2825,24 @@ var SCENES = {
       R(ctx,464-cam,124,26,48,"#6e4a2e"); R(ctx,467-cam,128,9,17,"#f2c96b"); R(ctx,479-cam,128,9,17,"#d8a24a");
       R(ctx,488-cam,148,4,4,"#f2c94c"); R(ctx,452-cam,170,50,5,"#9aa0a8");
       signText(ctx,300-cam,96,"CINISI","#2e5a8a","#ffffff",11);
-      streetProps(ctx,cam,t,90);
-      /* volantino attaccato al muro della sede */
+      streetProps(ctx,cam,t,90,true); /* niente edicola a Cinisi */
+      /* volantini attaccati al muro della sede */
       drawFlyer(ctx,780-cam,140,t,true);
       drawFlyer(ctx,828-cam,146,t,false); drawFlyer(ctx,874-cam,140,t,true);
-      /* finestra calda della sede: il tavolo radio sta dentro, non in strada */
-      R(ctx,1002-cam,100,156,72,"#141a28"); R(ctx,1006-cam,104,148,64,"#5a3a24"); R(ctx,1010-cam,108,140,56,"#f2c96b");
-      R(ctx,1010-cam,108,34,56,"#f6eeda"); R(ctx,1116-cam,108,34,56,"#efe2c8");
-      R(ctx,1076-cam,108,5,56,"#5a3a24"); R(ctx,1010-cam,134,140,4,"#5a3a24");
-      if(Math.floor(t*1.6)%2===0) R(ctx,1118-cam,112,9,9,"#e04a3a");
-      ctx.fillStyle="#ff8a7a"; ctx.font="bold 8px 'Courier New',monospace";
-      ctx.fillText("ON AIR",1092-cam,120);
+      /* finestre normali della sede, proporzionate alla facciata:
+         il tavolo radio sta dentro, non in strada */
+      [938,1018].forEach(function(wx){
+        R(ctx,wx-cam,104,56,52,"#5a3a24"); R(ctx,wx+4-cam,108,48,44,"#f2c96b");
+        R(ctx,wx+4-cam,108,12,44,"#f6eeda"); R(ctx,wx+40-cam,108,12,44,"#efe2c8");
+        R(ctx,wx+26-cam,108,4,44,"#5a3a24"); R(ctx,wx+4-cam,128,48,4,"#5a3a24");
+        R(ctx,wx-3-cam,156,62,5,"#9aa0a8"); /* davanzale */
+      });
+      /* piccola spia ON AIR accanto alla porta, non una vetrina */
+      R(ctx,504-cam,100,34,13,"#141a28");
+      if(Math.floor(t*1.6)%2===0) R(ctx,507-cam,103,7,7,"#e04a3a");
+      ctx.fillStyle="#ff8a7a"; ctx.font="bold 7px 'Courier New',monospace";
+      ctx.fillText("ON AIR",516-cam,109);
       bench(ctx,640-cam,214);
-      /* easter egg: volantino che si stacca e cade */
-      var fall=((t*26)%120);
-      ctx.save(); ctx.translate(856-cam,150+fall); ctx.rotate(Math.sin(t*3)*0.5);
-      R(ctx,-8,-10,16,20,"#f6eeda"); R(ctx,-8,-10,16,5,"#c23b2e");
-      ctx.fillStyle="#4a5262"; ctx.fillRect(-5,-2,10,2); ctx.fillRect(-5,2,8,2);
-      ctx.restore();
     }},
   aula:{ ground:"interior", walk:[222,262], proofX:[450,670,1100], npcs:3,
     draw:function(ctx,cam,t){
