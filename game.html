@@ -1464,6 +1464,12 @@ var state = {
   points:0, done:{}, stars:{}, unlockedCards:[], finaleUnlocked:false, finaleDone:false,
   current:null, found:[], cineTimer:null, notes:{}, tutorialDone:false, seenIntro:{}
 };
+/* salvataggio progressi sul telefono */
+var SAVE_KEY="videogioco-mafia"+location.pathname;
+function saveProgress(){ try{ var d={points:state.points,done:state.done,stars:state.stars,unlockedCards:state.unlockedCards,finaleUnlocked:state.finaleUnlocked,finaleDone:state.finaleDone,notes:state.notes,tutorialDone:state.tutorialDone,seenIntro:state.seenIntro}; localStorage.setItem(SAVE_KEY,JSON.stringify(d)); }catch(e){} }
+function loadProgress(){ try{ var d=JSON.parse(localStorage.getItem(SAVE_KEY)||"null"); if(d) Object.assign(state,d); }catch(e){} }
+function clearProgress(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+loadProgress(); setInterval(saveProgress,2000); window.addEventListener("beforeunload",saveProgress);
 var diaryOpen=false, diaryPage=0, inFinale=false;
 var paused=false, panelOpen=false;
 var proveOpen=false, proveTab="prove", proveStage=0, proveReturnFocus=null;
@@ -4509,7 +4515,7 @@ function renderEnding(score){
   document.getElementById("btn-map5").addEventListener("click",renderHome);
   document.getElementById("btn-ending-diary").addEventListener("click",function(){ sfx("click"); openDiary(0); });
   document.getElementById("btn-restart").addEventListener("click",function(){
-    state={points:0,done:{},stars:{},unlockedCards:[],finaleUnlocked:false,finaleDone:false,current:null,found:[],cineTimer:null,notes:{},tutorialDone:false,seenIntro:{}}; diaryPage=0;
+    clearProgress(); state={points:0,done:{},stars:{},unlockedCards:[],finaleUnlocked:false,finaleDone:false,current:null,found:[],cineTimer:null,notes:{},tutorialDone:false,seenIntro:{}}; diaryPage=0;
     renderHome();
   });
   scrollTop();

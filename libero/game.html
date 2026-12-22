@@ -1471,6 +1471,12 @@ function initFreeState(){
     s.cards.forEach(function(c){ if(state.unlockedCards.indexOf(c.name)<0) state.unlockedCards.push(c.name); }); });
 }
 initFreeState();
+/* salvataggio progressi sul telefono */
+var SAVE_KEY="videogioco-mafia"+location.pathname;
+function saveProgress(){ try{ var d={points:state.points,done:state.done,stars:state.stars,unlockedCards:state.unlockedCards,finaleUnlocked:state.finaleUnlocked,finaleDone:state.finaleDone,notes:state.notes,tutorialDone:state.tutorialDone,seenIntro:state.seenIntro}; localStorage.setItem(SAVE_KEY,JSON.stringify(d)); }catch(e){} }
+function loadProgress(){ try{ var d=JSON.parse(localStorage.getItem(SAVE_KEY)||"null"); if(d) Object.assign(state,d); }catch(e){} }
+function clearProgress(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+loadProgress(); setInterval(saveProgress,2000); window.addEventListener("beforeunload",saveProgress);
 var diaryOpen=false, diaryPage=0, inFinale=false;
 var paused=false, panelOpen=false;
 var proveOpen=false, proveTab="prove", proveStage=0, proveReturnFocus=null;
@@ -4067,9 +4073,7 @@ function openClue(i,ci){
   if(state.found.indexOf(ci)>=0){
     /* prova gia' esaminata: niente minigioco da capo, niente punti
        duplicati, solo una frase breve */
-    sfx("click");
-    startDialogue([["Tu","Già esaminato: "+c.title+". La nota è nel diario."]]);
-    return;
+    sfx("click"); startMinigame(i,ci); return; /* libera: minigioco rigiocabile */
   }
   /* la prova si sblocca giocando il minigioco della tappa */
   sfx("click");
@@ -4077,7 +4081,7 @@ function openClue(i,ci){
 }
 function awardClue(i,ci){
   var s=STAGES[i], c=s.clues[ci];
-  if(state.found.indexOf(ci)>=0) return;
+  if(state.found.indexOf(ci)>=0){ startDialogue([["Tu","Minigioco rifatto! La prova era già nel diario."]]); return; }
   sfx("proof");
   state.found.push(ci); state.points+=10;
   if(!state.notes[s.id]) state.notes[s.id]=[];
@@ -4516,7 +4520,7 @@ function renderEnding(score){
   document.getElementById("btn-map5").addEventListener("click",renderHome);
   document.getElementById("btn-ending-diary").addEventListener("click",function(){ sfx("click"); openDiary(0); });
   document.getElementById("btn-restart").addEventListener("click",function(){
-    initFreeState(); diaryPage=0;
+    clearProgress(); initFreeState(); diaryPage=0;
     renderHome();
   });
   scrollTop();
