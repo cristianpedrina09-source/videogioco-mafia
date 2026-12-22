@@ -3908,63 +3908,34 @@ function startScene(cfg){
   game.clampCam = clampCam;
 
   if(!cfg.preview){
-    /* Movimento: tieni premuto e trascina, il protagonista segue il dito
-       finche' non lasci. Tocco breve su oggetto/personaggio/porta: esamina.
-       Niente joystick, niente tasto. */
+    /* Movimento con click/tocco: tocchi un punto e il protagonista
+       ci cammina da solo; tocchi oggetto/personaggio/porta e lo esamina
+       andando vicino. Niente joystick o tasto. */
     function pointerWorld(e){
       var r=canvas.getBoundingClientRect();
       return { wx:game.cam+(e.clientX-r.left)/r.width*VW,
                wy:(e.clientY-r.top)/r.height*VH };
     }
-    function dragTarget(e){
-      var p=pointerWorld(e), inside=game.sceneId==="cinisi"&&game.insideRadio;
-      game.targetX=Math.max(inside?405:60,Math.min(inside?875:WORLD-50,p.wx));
-      game.targetY=Math.max(inside?218:sc.walk[0],Math.min(inside?262:sc.walk[1],p.wy));
-      return p;
-    }
     canvas.addEventListener("pointerdown",function(e){
       if(dlg){ advanceDialogue(); return; }
       if(!game) return;
       e.preventDefault();
-      try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
       game.pendingExamine=-1; game.pendingDoor=false;
-      game.drag={ id:e.pointerId, sx:e.clientX, sy:e.clientY,
-                  t:performance.now(), moved:false };
-      dragTarget(e); /* segue subito il dito, anche da fermo premuto */
-    });
-    canvas.addEventListener("pointermove",function(e){
-      if(!game||!game.drag||game.drag.id!==e.pointerId) return;
-      e.preventDefault();
-      if(Math.hypot(e.clientX-game.drag.sx,e.clientY-game.drag.sy)>14)
-        game.drag.moved=true;
-      if(game.drag.moved) dragTarget(e); /* trascinando, segue il dito */
-    });
-    function pointerEnd(e){
-      if(!game||!game.drag||game.drag.id!==e.pointerId) return;
-      var drag=game.drag; game.drag=null;
-      var shortTap=!drag.moved && (performance.now()-drag.t)<400;
-      if(!shortTap){ game.targetX=null; game.moving=false; return; }
-      /* tocco breve: oggetto/personaggio/porta = esamina (ci va vicino) */
       var p=pointerWorld(e), wx=p.wx, wy=p.wy;
       var inside=game.sceneId==="cinisi"&&game.insideRadio;
+      var targetY=Math.max(inside?218:sc.walk[0],Math.min(inside?262:sc.walk[1],wy));
       var tapped=-1,best=86;
       if(game.sceneId!=="cinisi"||inside) game.proofs.forEach(function(px,pi){ var d=Math.abs(px-wx); if(d<best){best=d;tapped=pi;} });
       var doorX=inside?412:477;
       if(game.sceneId==="cinisi"&&Math.abs(doorX-wx)<86){
-        game.pendingDoor=true; game.targetX=doorX;
-        game.targetY=Math.max(inside?218:sc.walk[0],Math.min(inside?262:sc.walk[1],wy));
+        game.pendingDoor=true; game.targetX=doorX; game.targetY=targetY;
         if(Math.abs(game.x-doorX)<86){ game.pendingDoor=false; game.targetX=null; gameInteract(); }
       }else if(tapped>=0){
-        game.pendingExamine=tapped; game.targetX=game.proofs[tapped];
-        game.targetY=Math.max(inside?218:sc.walk[0],Math.min(inside?262:sc.walk[1],wy));
+        game.pendingExamine=tapped; game.targetX=game.proofs[tapped]; game.targetY=targetY;
         if(Math.abs(game.x-game.proofs[tapped])<46){ game.pendingExamine=-1; game.targetX=null; game.near=tapped; gameInteract(); }
-      }
-      /* tocco breve sul vuoto: resta il target del pointerdown, ci cammina */
-    }
-    canvas.addEventListener("pointerup",pointerEnd);
-    canvas.addEventListener("pointercancel",function(e){
-      if(game&&game.drag&&game.drag.id===e.pointerId){
-        game.drag=null; game.targetX=null; game.moving=false;
+      }else{
+        game.targetX=Math.max(inside?405:60,Math.min(inside?875:WORLD-50,wx));
+        game.targetY=targetY;
       }
     });
   }
@@ -4009,7 +3980,7 @@ function startScene(cfg){
       return;
     }
     game.dlgShift+=(((dlg)?52:0)-game.dlgShift)*Math.min(1,dt*6);
-    if(dlg){ game.drag=null; game.moving=false; game.cam+=(game.clampCam(game.x)-game.cam)*Math.min(1,dt*5); return; }
+    if(dlg){ game.moving=false; game.cam+=(game.clampCam(game.x)-game.cam)*Math.min(1,dt*5); return; }
     var mx=0,my=0;
     if(game.keys.left||game.touch.left) mx-=1;
     if(game.keys.right||game.touch.right) mx+=1;
@@ -4478,7 +4449,7 @@ function startStage(i){
     startDialogue(lines,function(){
       state.seenIntro[s.id]=true;
       startDialogue([
-        ["Guida","Tutorial rapido: tieni premuto e trascina il dito, ti seguirò. Tocco breve su un oggetto per esaminarlo. La strada scorre mentre ti muovi. Su computer puoi usare anche WASD o le frecce."],
+        ["Guida","Tutorial rapido: clicca o tocca un punto e ti seguirò fin lì. Tocca un oggetto per esaminarlo. La strada scorre mentre ti muovi. Su computer puoi usare anche WASD o le frecce."],
         ["Tu","E come indago?"],
         ["Guida","Una piccola freccetta dorata ti indica l'oggetto da esaminare: biglietti sull'albero, targa sul palazzo, guida sul marciapiede. Tocca direttamente l'oggetto o il personaggio per esaminarlo: ci andrai vicino da solo. Nelle strade ci sono anche easter egg da scoprire: piccioni che volano via, finestre, dettagli nascosti. Le note e gli approfondimenti vanno nel diario: aprilo con la piccola freccetta ◀ sul bordo destro."],
         ["Guida","Ogni tappa ha un minigioco diverso: qui scegli il biglietto giusto, poi linea del tempo, testimoni, radio, processo e mappa. Sblocca 3 prove giocando, poi ricostruisci i fatti. Buona indagine!"]
