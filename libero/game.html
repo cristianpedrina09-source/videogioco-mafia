@@ -2805,9 +2805,9 @@ function foregroundDepth(sceneId){
   return {
     albero:[["tree",228],["pigeons",236],["shopkeeper",216]],
     capaci:[["memorial",232],["edicola",228],["signpost",234],["highway",234],["pigeons",236]],
-    damelio:[["memorial",224]],
+    damelio:[["memorial",224],["edicola",228],["signpost",234]],
     cinisi:(game&&game.insideRadio)?[["peppino",228],["table",236]]:[["scooter",238],["flyer",300]],
-    brenta:[["fence",196],["ducks",182],["map",232],["bike",236],["sign1",238],["sign2",238]]
+    brenta:[["fence",196],["ducks",182],["map",232],["bike",236],["sign1",238],["sign2",238],["villaGate",238]]
   }[sceneId]||[];
 }
 function drawForeground(ctx,cam,t,sceneId,onlyId){
@@ -2837,7 +2837,18 @@ function drawForeground(ctx,cam,t,sceneId,onlyId){
     if(item("shopkeeper")) person(ctx,208-cam,216,1,0,false,Object.assign({},NPC_LOOKS[5],{scale:0.84,raisedArm:false}));
   }else if(sceneId==="capaci"){
     if(item("memorial")){
+      /* memoriale Capaci in primo piano con profondita vera: basamento,
+         foto in cornice, nomi e data leggibili, fiori e candele ai piedi */
+      ctx.fillStyle="rgba(0,0,0,.28)"; ctx.beginPath();
+      ctx.ellipse(430-cam,243,82,8,0,0,Math.PI*2); ctx.fill();
+      R(ctx,368-cam,236,124,7,"#8b93a3"); R(ctx,368-cam,236,124,2,"#c8cfd8");
       stele(ctx,430-cam,240,null);
+      R(ctx,404-cam,178,52,40,"#2e3442"); R(ctx,407-cam,181,46,34,"#f6eeda");
+      R(ctx,410-cam,184,40,20,"#9fd0e4");
+      [414,423,432,441].forEach(function(fx){ R(ctx,fx-cam,190,6,7,"#f2c49b"); R(ctx,fx-1-cam,197,8,7,"#2b3442"); });
+      ctx.fillStyle="#1a2030"; ctx.font="bold 6px 'Courier New',monospace"; ctx.textAlign="center";
+      ctx.fillText("23 MAGGIO 1992",430-cam,213); ctx.textAlign="left";
+      signText(ctx,430-cam,168,"CAPACI · MEMORIA","#f6eeda","#1a2030",8);
       flowers(ctx,366-cam,242,128); drawCandles(ctx,392-cam,242,84,t);
     }
     if(item("edicola")){
@@ -2871,6 +2882,9 @@ function drawForeground(ctx,cam,t,sceneId,onlyId){
     if(item("memorial")){
     /* fiori bellissimi centrali con foto ripristinati esattamente; fiori a sinistra rimossi.
        Profondita' vera: davanti ci si passa, dietro coprono i piedi. */
+    ctx.fillStyle="rgba(0,0,0,.25)"; ctx.beginPath();
+    ctx.ellipse(770-cam,219,86,7,0,0,Math.PI*2); ctx.fill();
+    R(ctx,694-cam,214,152,5,"#8b93a3"); R(ctx,694-cam,214,152,2,"#c8cfd8");
     flowers(ctx,700-cam,216,140); flowers(ctx,716-cam,208,108);
     drawCandles(ctx,724-cam,216,96,t);
     R(ctx,752-cam,176,38,34,"#2e3442"); R(ctx,755-cam,179,32,28,"#f6eeda");
@@ -2878,6 +2892,22 @@ function drawForeground(ctx,cam,t,sceneId,onlyId){
     R(ctx,761-cam,187,6,7,"#f2c49b"); R(ctx,776-cam,187,6,7,"#e8b088");
     R(ctx,759-cam,194,10,5,"#2b3442"); R(ctx,774-cam,194,10,5,"#4a3a5e");
     R(ctx,766-cam,210,10,6,"#5a3d26");
+    signText(ctx,771-cam,166,"VIA D'AMELIO · MEMORIA","#f6eeda","#1a2030",8);
+    }
+    if(item("signpost")) drawSignpost(ctx,1032-cam,242,[["VIA D'AMELIO",-1,"#2e5a8a"],["PALERMO",1,"#2e5a8a"]]);
+    if(item("edicola")){
+      /* edicola vera in primo piano, giornali esposti, profondita come a Capaci */
+      ctx.fillStyle="rgba(0,0,0,.25)"; ctx.beginPath();
+      ctx.ellipse(1262-cam,229,42,6,0,0,Math.PI*2); ctx.fill();
+      R(ctx,1230-cam,166,64,6,"#2e3442"); R(ctx,1234-cam,172,56,40,"#5a6b8a");
+      signText(ctx,1262-cam,158,"EDICOLA","#f6eeda","#1a2030",9);
+      for(var pp2=0;pp2<3;pp2++){ R(ctx,1237+pp2*14-cam,178,11,14,"#f6eeda");
+        R(ctx,1238+pp2*14-cam,180,9,3,["#c23b2e","#2e6b8a","#3e7d3a"][pp2]); }
+      R(ctx,1280-cam,174,24,32,"#f6eeda"); R(ctx,1280-cam,174,24,8,"#c23b2e");
+      ctx.fillStyle="#fff"; ctx.font="bold 6px 'Courier New',monospace";
+      ctx.fillText("MEMORIA",1281-cam,180);
+      ctx.fillStyle="#4a5262"; for(var ii=0;ii<3;ii++) ctx.fillRect(1283-cam,188+ii*5,18,2);
+      R(ctx,1236-cam,212,4,16,"#2e3442"); R(ctx,1284-cam,212,4,16,"#2e3442");
     }
   }else if(sceneId==="cinisi"){
     if(item("peppino")){
@@ -2944,6 +2974,21 @@ function drawForeground(ctx,cam,t,sceneId,onlyId){
     if(item("bike")) drawBicycle(ctx,796-cam,236,"#1f7a72");
     if(item("sign1")) drawSignpost(ctx,440-cam,240,[["BRENTA",1,"#2e5a8a"],["CITTADELLA",-1,"#2e5a8a"]]);
     if(item("sign2")) drawSignpost(ctx,1286-cam,240,[["PADOVA",-1,"#2e5a8a"],["VENEZIA",1,"#2e5a8a"]]);
+    if(item("villaGate")){
+      /* cancello villa sul sentiero: pilastri, siepi e fiori in primo piano
+         con profondita vera, villa e fiume restano sullo sfondo sopra */
+      ctx.fillStyle="rgba(0,0,0,.25)"; ctx.beginPath();
+      ctx.ellipse(1050-cam,240,78,7,0,0,Math.PI*2); ctx.fill();
+      [982,1102].forEach(function(gx){
+        R(ctx,gx-cam,196,18,44,"#e8dcc0"); R(ctx,gx-cam,196,18,5,"#c2a878");
+        R(ctx,gx-2-cam,190,22,8,"#a84a34"); R(ctx,gx+5-cam,206,8,12,"#2e4a63");
+      });
+      ctx.fillStyle="#2e3442";
+      for(var gb=0;gb<10;gb++) ctx.fillRect(1006+gb*10-cam,202,3,34);
+      R(ctx,1002-cam,200,100,4,"#2e3442"); R(ctx,1002-cam,230,100,4,"#2e3442");
+      flowers(ctx,946-cam,240,38); flowers(ctx,1118-cam,240,38);
+      signText(ctx,1050-cam,184,"VILLA VENETA","#f6eeda","#1a2030",8);
+    }
   }
 }
 
@@ -3676,9 +3721,9 @@ function startScene(cfg){
          l'oggetto, niente blocco totale e niente teletrasporto. */
       var MEM={albero:[[378,482,224,234]], /* tronco+fiori ai piedi: passaggio davanti e dietro */
                capaci:[[360,500,226,234],[852,940,220,230],[1004,1018,228,236],[1064,1078,228,236],[1144,1162,228,236]],
-               damelio:[[694,846,216,226]],
+               damelio:[[694,846,216,226],[1024,1040,228,236],[1228,1308,220,230]],
                cinisi:(game.insideRadio?[[553,727,224,236]]:[]), /* tavolo centro: impronta edicola */
-               brenta:[[432,448,230,240],[680,692,222,234],[744,756,222,234],[772,820,228,238],[1278,1294,230,240]]}[game.sceneId]||[];
+               brenta:[[432,448,230,240],[680,692,222,234],[744,756,222,234],[772,820,228,238],[1278,1294,230,240],[980,1122,232,240]]}[game.sceneId]||[];
       function hitsObj(x,y){ return MEM.some(function(z){ return x>z[0]&&x<z[1]&&y>z[2]&&y<z[3]; }); }
       if(hitsObj(prevX,prevY) || !hitsObj(nx,ny)){ game.x=nx; game.y=ny; }
       else if(!hitsObj(nx,prevY)){ game.x=nx; }
