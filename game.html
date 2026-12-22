@@ -2613,32 +2613,32 @@ function drawForeground(ctx,cam,t,sceneId,onlyId){
   }else if(sceneId==="cinisi"){
     if(item("peppino")){
     /* Peppino seduto, proporzionato al protagonista (adulto seduto) */
-    R(ctx,728-cam,230,34,4,"rgba(0,0,0,.28)");
-    R(ctx,736-cam,205,20,24,"#7a4a34"); R(ctx,736-cam,205,20,4,"#96603f");
-    R(ctx,743-cam,209,6,15,"#f6eeda");
-    R(ctx,738-cam,188,16,17,"#eeb98e"); R(ctx,738-cam,188,16,5,"#2e2620");
-    R(ctx,737-cam,193,3,10,"#2e2620"); R(ctx,752-cam,193,3,9,"#2e2620");
-    R(ctx,741-cam,197,2,2,"#141a28"); R(ctx,748-cam,197,2,2,"#141a28");
-    R(ctx,740-cam,202,12,3,"#4a2f1d");
-    R(ctx,754-cam,210,20,5,"#7a4a34"); R(ctx,772-cam,212,7,5,"#eeb98e");
-    R(ctx,733-cam,226,26,5,"#2b3442"); R(ctx,736-cam,230,5,6,"#22262f"); R(ctx,751-cam,230,5,6,"#22262f");
+    R(ctx,571-cam,230,34,4,"rgba(0,0,0,.28)");
+    R(ctx,579-cam,205,20,24,"#7a4a34"); R(ctx,579-cam,205,20,4,"#96603f");
+    R(ctx,586-cam,209,6,15,"#f6eeda");
+    R(ctx,581-cam,188,16,17,"#eeb98e"); R(ctx,581-cam,188,16,5,"#2e2620");
+    R(ctx,580-cam,193,3,10,"#2e2620"); R(ctx,595-cam,193,3,9,"#2e2620");
+    R(ctx,584-cam,197,2,2,"#141a28"); R(ctx,591-cam,197,2,2,"#141a28");
+    R(ctx,583-cam,202,12,3,"#4a2f1d");
+    R(ctx,597-cam,210,20,5,"#7a4a34"); R(ctx,615-cam,212,7,5,"#eeb98e");
+    R(ctx,576-cam,226,26,5,"#2b3442"); R(ctx,579-cam,230,5,6,"#22262f"); R(ctx,594-cam,230,5,6,"#22262f");
     }
     if(item("table")){
-    /* tavolo radio a misura umana: piano all'altezza della vita */
-    R(ctx,708-cam,236,178,5,"rgba(0,0,0,.25)");
-    R(ctx,720-cam,214,6,22,"#5a3d26"); R(ctx,866-cam,214,6,22,"#5a3d26");
-    R(ctx,712-cam,206,170,8,"#8a5a34"); R(ctx,712-cam,206,170,3,"#a8703e");
-    R(ctx,788-cam,178,4,29,"#cfd4d8");
-    R(ctx,780-cam,162,20,17,"#4a5262"); R(ctx,783-cam,165,14,4,"#8b93a3"); R(ctx,783-cam,172,14,3,"#2e3442");
-    R(ctx,814-cam,190,34,16,"#e0a32e");
+    /* tavolo radio al CENTRO della stanza, profondita come edicola: piano all'altezza della vita */
+    R(ctx,551-cam,236,178,5,"rgba(0,0,0,.25)");
+    R(ctx,563-cam,214,6,22,"#5a3d26"); R(ctx,709-cam,214,6,22,"#5a3d26");
+    R(ctx,555-cam,206,170,8,"#8a5a34"); R(ctx,555-cam,206,170,3,"#a8703e");
+    R(ctx,631-cam,178,4,29,"#cfd4d8");
+    R(ctx,623-cam,162,20,17,"#4a5262"); R(ctx,626-cam,165,14,4,"#8b93a3"); R(ctx,626-cam,172,14,3,"#2e3442");
+    R(ctx,657-cam,190,34,16,"#e0a32e");
     ctx.fillStyle="#141a28";
-    for(var mx2=0;mx2<5;mx2++) ctx.fillRect(818+mx2*6-cam,193,3,9);
-    R(ctx,854-cam,194,20,12,"#2e3442"); R(ctx,857-cam,190,14,5,"#141a28");
-    R(ctx,728-cam,198,28,7,"#f6eeda");
-    ctx.fillStyle="#4a5262"; ctx.fillRect(732-cam,200,20,1); ctx.fillRect(732-cam,203,15,1);
-    if(Math.floor(t*1.6)%2===0) R(ctx,830-cam,176,8,8,"#e04a3a");
-    R(ctx,825-cam,185,18,4,"#141a28");
-    ctx.strokeStyle="#141a28"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(790-cam,206); ctx.quadraticCurveTo(820-cam,220,858-cam,208); ctx.stroke();
+    for(var mx2=0;mx2<5;mx2++) ctx.fillRect(661+mx2*6-cam,193,3,9);
+    R(ctx,697-cam,194,20,12,"#2e3442"); R(ctx,700-cam,190,14,5,"#141a28");
+    R(ctx,571-cam,198,28,7,"#f6eeda");
+    ctx.fillStyle="#4a5262"; ctx.fillRect(575-cam,200,20,1); ctx.fillRect(575-cam,203,15,1);
+    if(Math.floor(t*1.6)%2===0) R(ctx,673-cam,176,8,8,"#e04a3a");
+    R(ctx,668-cam,185,18,4,"#141a28");
+    ctx.strokeStyle="#141a28"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(633-cam,206); ctx.quadraticCurveTo(663-cam,220,701-cam,208); ctx.stroke();
     }
     if(item("scooter")) scooter(ctx,1246-cam,234,"#e0a32e");
     if(item("flyer")){
@@ -2673,7 +2673,7 @@ function drawRadioInterior(ctx,cam,t){
   ctx.fillStyle="rgba(90,61,38,.30)";
   for(var fy=232;fy<VH;fy+=18) ctx.fillRect(360-cam,fy,560,2);
   for(var fx=360;fx<=920;fx+=42) ctx.fillRect(fx-cam,214,2,VH-214);
-  R(ctx,346-cam,16,14,246,"rgba(90,61,38,.28)"); R(ctx,920-cam,16,14,246,"rgba(90,61,38,.28)");
+  R(ctx,356-cam,16,6,246,"#8a6a4a"); R(ctx,918-cam,16,6,246,"#8a6a4a"); /* pareti visibili: protagonista sempre dentro, mai dietro */
   R(ctx,392-cam,158,40,56,"#e8e2d2"); R(ctx,396-cam,162,32,52,"#5a3d26");
   R(ctx,400-cam,166,10,20,"#f2c96b"); R(ctx,413-cam,166,10,20,"#d8a24a");
   R(ctx,422-cam,190,4,4,"#f2c94c"); R(ctx,388-cam,212,48,4,"#9aa0a8");
@@ -2683,25 +2683,25 @@ function drawRadioInterior(ctx,cam,t){
   ctx.fillText("RADIO AUT",520-cam,114); ctx.textAlign="left";
   ctx.fillStyle="#4a5262"; ctx.font="bold 9px 'Courier New',monospace"; ctx.textAlign="center";
   ctx.fillText("98.8 MHz",520-cam,140); ctx.textAlign="left";
-  drawFlyer(ctx,600-cam,150,t,true); drawFlyer(ctx,636-cam,156,t,false);
-  R(ctx,668-cam,112,64,42,"#f6eeda"); R(ctx,668-cam,112,64,8,"#141a28");
+  drawFlyer(ctx,852-cam,150,t,true); drawFlyer(ctx,884-cam,158,t,false);
+  R(ctx,748-cam,112,64,42,"#f6eeda"); R(ctx,748-cam,112,64,8,"#141a28");
   ctx.fillStyle="#c23b2e"; ctx.font="bold 10px 'Courier New',monospace"; ctx.textAlign="center";
-  ctx.fillText("ONDA PAZZA",700-cam,134);
+  ctx.fillText("ONDA PAZZA",780-cam,134);
   ctx.fillStyle="#4a5262"; ctx.font="bold 7px 'Courier New',monospace";
-  ctx.fillText("PAROLE LIBERE",700-cam,146); ctx.textAlign="left";
-  R(ctx,756-cam,104,76,52,"#5a3a24"); R(ctx,761-cam,109,66,42,"#f7d154");
-  R(ctx,761-cam,109,16,42,"#f6eeda"); R(ctx,811-cam,109,16,42,"#efe2c8");
-  R(ctx,792-cam,109,4,42,"#5a3a24"); R(ctx,761-cam,128,66,3,"#5a3a24");
+  ctx.fillText("PAROLE LIBERE",780-cam,146); ctx.textAlign="left";
+  R(ctx,602-cam,104,76,52,"#5a3a24"); R(ctx,607-cam,109,66,42,"#f7d154");
+  R(ctx,607-cam,109,16,42,"#f6eeda"); R(ctx,657-cam,109,16,42,"#efe2c8");
+  R(ctx,638-cam,109,4,42,"#5a3a24"); R(ctx,607-cam,128,66,3,"#5a3a24");
   ctx.fillStyle="rgba(247,209,84,.16)"; ctx.beginPath();
-  ctx.moveTo(761-cam,151); ctx.lineTo(827-cam,151); ctx.lineTo(860-cam,232); ctx.lineTo(720-cam,232); ctx.closePath(); ctx.fill();
+  ctx.moveTo(607-cam,151); ctx.lineTo(673-cam,151); ctx.lineTo(706-cam,232); ctx.lineTo(566-cam,232); ctx.closePath(); ctx.fill();
   R(ctx,462-cam,178,92,5,"#8a5a34"); R(ctx,468-cam,183,5,24,"#5a3d26"); R(ctx,542-cam,183,5,24,"#5a3d26");
   for(var tp=0;tp<5;tp++){ R(ctx,470+tp*12-cam,162,9,16,["#c23b2e","#2e5a8a","#e0a32e","#3e7d3a"][tp%4]); }
   R(ctx,530-cam,158,22,20,"#4a5262"); ctx.strokeStyle="#141a28"; ctx.lineWidth=2;
   ctx.beginPath(); ctx.arc(541-cam,168,6,0,Math.PI*2); ctx.stroke();
-  R(ctx,658-cam,216,24,5,"#5a3d26"); R(ctx,661-cam,221,4,17,"#3d2817"); R(ctx,676-cam,221,4,17,"#3d2817");
-  R(ctx,658-cam,196,5,22,"#5a3d26"); R(ctx,658-cam,196,22,4,"#5a3d26");
+  R(ctx,508-cam,216,24,5,"#5a3d26"); R(ctx,511-cam,221,4,17,"#3d2817"); R(ctx,526-cam,221,4,17,"#3d2817");
+  R(ctx,508-cam,196,5,22,"#5a3d26"); R(ctx,508-cam,196,22,4,"#5a3d26");
   ctx.strokeStyle="rgba(20,26,40,.65)"; ctx.lineWidth=1; ctx.beginPath();
-  ctx.moveTo(680-cam,238); ctx.quadraticCurveTo(750-cam,248,830-cam,240); ctx.stroke();
+  ctx.moveTo(530-cam,238); ctx.quadraticCurveTo(610-cam,248,700-cam,240); ctx.stroke();
 }
 
 /* --- le 6 scene moderne, una per tappa --- */
@@ -2768,7 +2768,7 @@ var SCENES = {
       /* finestra e saracinesca animate rimosse su richiesta */
       R(ctx,946-cam,200,54,16,"#a8895e"); R(ctx,946-cam,200,54,4,"#c2a878");
     }},
-  cinisi:{ ground:"street", walk:[202,240], proofX:[600,700,800], npcs:4,
+  cinisi:{ ground:"street", walk:[202,240], proofX:[520,640,780], npcs:4,
     draw:function(ctx,cam,t){
       if(game && game.insideRadio){ drawRadioInterior(ctx,cam,t); return; }
       drawSky(ctx,cam,t,["#5fa8cf","#86c4e0","#aedcf0","#d8f0f8"]);
@@ -3248,7 +3248,7 @@ function startScene(cfg){
       var wy=(e.clientY-r.top)/r.height*VH;
       /* il tocco fa solo camminare fin li': esaminare lo decide il giocatore */
       var inside=game.sceneId==="cinisi"&&game.insideRadio;
-      game.targetX=Math.max(inside?385:60,Math.min(inside?895:WORLD-50,wx));
+      game.targetX=Math.max(inside?405:60,Math.min(inside?875:WORLD-50,wx));
       game.targetY=Math.max(inside?202:sc.walk[0],Math.min(inside?262:sc.walk[1],wy));
     });
   }
@@ -3301,7 +3301,7 @@ function startScene(cfg){
     if(game.moving){
       var prevX=game.x, prevY=game.y;
       var insideRadio=game.sceneId==="cinisi"&&game.insideRadio;
-      var nx=Math.max(insideRadio?385:46,Math.min(insideRadio?895:WORLD-40,game.x+mx*148*dt));
+      var nx=Math.max(insideRadio?405:46,Math.min(insideRadio?875:WORLD-40,game.x+mx*148*dt));
       var ny=Math.max(insideRadio?202:sc2.walk[0],Math.min(insideRadio?262:sc2.walk[1],game.y+my*74*dt));
       /* Oggetti veri: impronta stretta a terra [x1,x2,y1,y2]. Non ci si
          cammina sopra, ma si passa sia DIETRO (y<y1, marciapiede) sia
@@ -3310,7 +3310,7 @@ function startScene(cfg){
       var MEM={albero:[[720,800,212,222]],
                capaci:[[360,500,226,234],[852,940,220,230],[1004,1018,228,236],[1064,1078,228,236],[1144,1162,228,236]],
                damelio:[[694,846,216,226]],
-               cinisi:(game.insideRadio?[[710,884,224,236]]:[])}[game.sceneId]||[];
+               cinisi:(game.insideRadio?[[553,727,224,236]]:[]) /* tavolo centro: impronta edicola */}[game.sceneId]||[];
       function hitsObj(x,y){ return MEM.some(function(z){ return x>z[0]&&x<z[1]&&y>z[2]&&y<z[3]; }); }
       if(hitsObj(prevX,prevY) || !hitsObj(nx,ny)){ game.x=nx; game.y=ny; }
       else if(!hitsObj(nx,prevY)){ game.x=nx; }
@@ -3318,6 +3318,7 @@ function startScene(cfg){
       if(mx<0) game.dir=-1; else if(mx>0) game.dir=1;
       game.phase+=dt*11;
     }
+    if(game.sceneId==="cinisi"&&game.insideRadio){ game.x=Math.max(405,Math.min(875,game.x)); game.y=Math.max(202,Math.min(262,game.y)); }
     game.cam+=(game.clampCam(game.x)-game.cam)*Math.min(1,dt*5);
     /* prova vicina: dato solo interno; la piccola freccetta indica
        solo dove andare, mai di premere ESAMINA: decide il giocatore */
