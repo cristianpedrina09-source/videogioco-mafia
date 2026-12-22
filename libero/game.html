@@ -1058,6 +1058,19 @@ button.menu-next .menu-next-go{float:right;font-family:"Press Start 2P",monospac
 #app.screen-play .gamebox{width:min(100vw,160dvh);max-width:none;aspect-ratio:16/10;margin:auto;border-left:0;border-right:0;border-radius:0}
 .controls,.dpad,.interact-btn{display:none!important}
 .gamebox canvas{touch-action:manipulation;cursor:pointer}
+
+/* ===== NIENTE EVIDENZIAZIONE BLU / SELEZIONE AL TOCCO ===== */
+html,body,*,*::before,*::after{
+  -webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  -moz-user-select:none;
+  -ms-user-select:none;
+  user-select:none;
+}
+.gamebox,.gamebox canvas,button,a,.side-tab{touch-action:manipulation}
+::selection{background:transparent;color:inherit}
+::-moz-selection{background:transparent;color:inherit}
 </style>
 </head>
 <body>
