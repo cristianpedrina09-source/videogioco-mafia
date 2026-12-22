@@ -2578,8 +2578,9 @@ function drawForeground(ctx,cam,t,sceneId){
     drawPigeons(ctx,540,cam,232,t);
     drawPigeons(ctx,990,cam,232,t);
   }else if(sceneId==="damelio"){
-    /* fiori belli a sinistra mantenuti, in primo piano; fiori centrali rimossi */
-    flowers(ctx,398-cam,214,64); drawCandles(ctx,406-cam,214,48,t);
+    /* fiori bellissimi centrali con foto ripristinati esattamente, in primo piano; fiori a sinistra rimossi */
+    flowers(ctx,700-cam,216,140); flowers(ctx,716-cam,208,108);
+    drawCandles(ctx,724-cam,216,96,t);
     R(ctx,752-cam,176,38,34,"#2e3442"); R(ctx,755-cam,179,32,28,"#f6eeda");
     R(ctx,758-cam,183,12,16,"#9fd0e4"); R(ctx,773-cam,183,12,16,"#f2c94c");
     R(ctx,761-cam,187,6,7,"#f2c49b"); R(ctx,776-cam,187,6,7,"#e8b088");
@@ -2674,8 +2675,8 @@ var SCENES = {
       signText(ctx,540-cam,100,"VIA D'AMELIO","#2e5a8a","#ffffff",10);
       streetProps(ctx,cam,t,30);
       plaque(ctx,430-cam,138,null);                    /* targa sul palazzo, vicino al portone */
-      /* fiori belli a sinistra e foto: oggetti veri in drawForeground;
-         fiori centrali e panchina rimossi su richiesta di Cristian */
+      /* fiori bellissimi centrali con foto: oggetti veri in drawForeground;
+         fiori a sinistra e panchina rimossi su richiesta di Cristian */
       scooter(ctx,920-cam,230,"#c23b2e");
       /* finestra e saracinesca animate rimosse su richiesta */
       R(ctx,946-cam,200,54,16,"#a8895e"); R(ctx,946-cam,200,54,4,"#c2a878");
@@ -3197,7 +3198,7 @@ function startScene(cfg){
       game.x=Math.max(46,Math.min(WORLD-40,game.x));
       game.y=Math.max(sc2.walk[0],Math.min(sc2.walk[1],game.y));
       /* memoriale: non si passa sopra fiori e stele */
-      var MEM={albero:[[720,800]],capaci:[[360,500],[852,940],[1004,1018],[1064,1078],[1144,1162]],damelio:[[392,468],[744,798]],cinisi:[[996,1146]]}[game.sceneId]||[]; /* oggetti veri: blocco senza teletrasporto, si passa dietro sul marciapiede (y<=222) */
+      var MEM={albero:[[720,800]],capaci:[[360,500],[852,940],[1004,1018],[1064,1078],[1144,1162]],damelio:[[694,846]],cinisi:[[996,1146]]}[game.sceneId]||[]; /* oggetti veri: blocco senza teletrasporto, si passa dietro sul marciapiede (y<=222) */
       MEM.forEach(function(z){ if(game.y>222 && game.x>z[0] && game.x<z[1]){ game.x=prevX; game.y=prevY; } });
       if(mx<0) game.dir=-1; else if(mx>0) game.dir=1;
       game.phase+=dt*11;
