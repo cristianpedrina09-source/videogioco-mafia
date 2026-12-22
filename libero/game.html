@@ -1775,10 +1775,16 @@ function building(ctx,x,w,h,cWall,cDark,opts){
     ctx.fillStyle="rgba(38,48,74,.55)";
     ctx.fillRect(glassX+3,158,glassW-6,2); ctx.fillRect(glassX+3,164,glassW-6,2);
     var goods=["#c94f6d","#e0a32e","#6b5a8a","#2e6b8a","#f6eeda"];
+    if(/PANETTERIA|PIZZERIA/.test(sh.name)) goods=["#d8a24a","#b87a34","#f2d49b","#c94f2e","#f6eeda"];
+    else if(/LIBRERIA|CARTOLERIA|EDICOLA/.test(sh.name)) goods=["#8a2e35","#2e5a8a","#3e7d3a","#e0a32e","#f6eeda"];
+    else if(/FARMACIA/.test(sh.name)) goods=["#ffffff","#3e9d6b","#9fd0e4","#f6eeda","#c23b2e"];
+    else if(/GELATERIA|BAR|CAFFE/.test(sh.name)) goods=["#e88aa8","#f6eeda","#8a5a34","#a8d8a8","#f2c94c"];
+    else if(/TABACCHI/.test(sh.name)) goods=["#2e3442","#c23b2e","#e8e2d2","#6b5a8a","#2e6b8a"];
     for(var gd=0;gd<glassW/11;gd++){
       R(ctx,glassX+5+gd*11,152+((gd*7)%3),6,5,goods[(gd+seed)%5]);
       R(ctx,glassX+6+gd*11,160,5,4,goods[(gd+2)%5]);
     }
+    if(/FARMACIA/.test(sh.name)){ R(ctx,glassX+glassW-18,150,4,12,"#3e9d6b"); R(ctx,glassX+glassW-22,154,12,4,"#3e9d6b"); }
     R(ctx,glassX+glassW/2,148,3,20,"#2e3442");
     /* porta del negozio con vetro e maniglia */
     var sdx=x+w-doorW-8;
@@ -2030,7 +2036,7 @@ function drawHero(ctx,x,feetY,dir,walkPhase,moving,look){
   var packBob=moving? [1,0,-1,1,0,-1][frame] : 0;
   var hairBob=moving? [0,0,1,0,0,1][frame] : 0;
   ctx.save(); ctx.translate(Math.round(x),Math.round(feetY)); ctx.scale(dir*s,s);
-  R(ctx,-11,-2,23,3,"rgba(0,0,0,.30)");                 /* ombra a terra */
+  ctx.fillStyle="rgba(0,0,0,.32)"; ctx.beginPath(); ctx.ellipse(0,0,15,4,0,0,Math.PI*2); ctx.fill(); /* ombra morbida */
   ctx.translate(0,bob);
   var OUT="#191423", SKIN="#f2c49b", SKIN_D="#d99a6c", SKIN_L="#ffd9ae";
   var HAIR="#5a3d26", HAIR_D="#3d2817", HAIR_L="#96683c";
@@ -2153,7 +2159,7 @@ function person(ctx,x,feetY,dir,walkPhase,moving,look){
   var armSwing=moving? [5,0,-5,0][frame] : 0;
   var bob=moving? [0,-2,0,-2][frame] : 0;
   ctx.save(); ctx.translate(Math.round(x),Math.round(feetY)); ctx.scale(dir*s,s);
-  R(ctx,-11,-2,22,3,"rgba(0,0,0,.28)");
+  ctx.fillStyle="rgba(0,0,0,.30)"; ctx.beginPath(); ctx.ellipse(0,0,14,4,0,0,Math.PI*2); ctx.fill();
   ctx.translate(0,bob);
   var out="#1c1626";
   /* gamba dietro */
