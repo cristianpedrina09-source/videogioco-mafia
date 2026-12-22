@@ -2176,11 +2176,26 @@ function stele(ctx,x,baseY,label){
   if(label) signText(ctx,x+1,baseY-72,label,"#f6eeda","#1a2030",8);
   flowers(ctx,x-26,baseY,18); flowers(ctx,x+16,baseY,18);
 }
-function plaque(ctx,x,y,label){
+function plaque(ctx,x,y,label,sub){
+  if(label){ /* targa commemorativa grande, incorniciata e leggibile sul muro */
+    R(ctx,x-54,y+3,108,50,"rgba(0,0,0,.35)");          /* ombra sul muro */
+    R(ctx,x-52,y,104,48,"#141a28");                      /* cornice scura */
+    R(ctx,x-49,y+3,98,42,"#c9a227");                     /* bordo dorato */
+    R(ctx,x-46,y+6,92,36,"#f3ecd9");                     /* marmo chiaro */
+    R(ctx,x-46,y+6,92,5,"#e3d7ba");
+    R(ctx,x-7,y-5,14,9,"#c23b2e");                       /* nastrino */
+    R(ctx,x-7,y-5,14,3,"#e04a3a");
+    ctx.fillStyle="#1a2030"; ctx.textAlign="center";
+    var lines=label.split("\n");
+    ctx.font="bold 11px 'Courier New',monospace";
+    lines.forEach(function(ln,i){ ctx.fillText(ln,x,y+20+i*12); });
+    if(sub){ ctx.fillStyle="#6e543c"; ctx.font="bold 8px 'Courier New',monospace";
+      ctx.fillText(sub,x,y+20+lines.length*12); }
+    ctx.textAlign="left"; return;
+  }
   R(ctx,x-14,y-3,30,22,"#141a28"); R(ctx,x-12,y-1,26,18,"#e8e2d2");
   ctx.fillStyle="#4a5262"; for(var i=0;i<3;i++) ctx.fillRect(x-9,y+3+i*5,20,2);
   R(ctx,x-2,y-8,6,6,"#c23b2e");
-  if(label) signText(ctx,x+1,y-24,label,"#f6eeda","#1a2030",8);
 }
 function modernCar(ctx,x,y,color,dir,s){
   s=s||1; dir=dir||1;
@@ -2781,7 +2796,7 @@ function drawBicycle(ctx,x,y,color){
    l'oggetto resta dietro di lui. */
 function foregroundDepth(sceneId){
   return {
-    albero:[["tree",228],["memorial",220],["pigeons",236],["shopkeeper",216]],
+    albero:[["tree",228],["pigeons",236],["shopkeeper",216]],
     capaci:[["memorial",232],["edicola",228],["signpost",234],["highway",234],["pigeons",236]],
     damelio:[["memorial",224]],
     cinisi:(game&&game.insideRadio)?[["peppino",228],["table",236]]:[["scooter",238],["flyer",300]],
@@ -2804,8 +2819,12 @@ function drawForeground(ctx,cam,t,sceneId,onlyId){
       for(var st=0;st<9;st++) R(ctx,398+st*8-cam,224+(st%2)*3,5,3,"#aeb6c0");
       tree(ctx,430-cam,228,1.28,true); /* biglietti appesi ai rami */
       R(ctx,420-cam,220,5,8,"#4a3524"); R(ctx,436-cam,220,5,8,"#4a3524"); /* radici */
+      /* fiori e candele ai piedi dell'albero, in primo piano con
+         profondita' vera (davanti protagonista davanti, dietro
+         coprono i piedi), mai in mezzo alla strada */
+      flowers(ctx,374-cam,233,52); flowers(ctx,438-cam,233,52);
+      drawCandles(ctx,384-cam,233,36,t); drawCandles(ctx,448-cam,233,36,t);
     }
-    if(item("memorial")){ flowers(ctx,726-cam,214,68); drawCandles(ctx,736-cam,214,48,t); }
     if(item("pigeons")) drawPigeons(ctx,590,cam,236,t);
     /* negoziante col braccio alzato FERMO, un braccio solo */
     if(item("shopkeeper")) person(ctx,208-cam,216,1,0,false,Object.assign({},NPC_LOOKS[5],{scale:0.84,raisedArm:false}));
@@ -2965,7 +2984,7 @@ function drawRadioInterior(ctx,cam,t){
 
 /* --- le 6 scene moderne, una per tappa --- */
 var SCENES = {
-  albero:{ ground:"street", walk:[202,240], proofX:[430,760,1080], npcs:5,
+  albero:{ ground:"street", walk:[202,240], proofX:[430,805,1080], npcs:5,
     draw:function(ctx,cam,t){
       drawSky(ctx,cam,t);
       /* palazzi e negozi ATTACCATI in fila continua, grandi, come il riferimento */
@@ -2980,7 +2999,7 @@ var SCENES = {
       signText(ctx,765-cam,96,"VIA NOTARBARTOLO","#2e5a8a","#ffffff",9);
       streetProps(ctx,cam,t,0);
       /* Albero Falcone: oggetto vero in drawForeground, staccato dalla parete */
-      plaque(ctx,760-cam,138,null);                    /* targa sul palazzo, vicino al portone */
+      plaque(ctx,805-cam,112,"GIOVANNI\nFALCONE","1939 - 1992"); /* targa grande sul palazzo, accanto al portone */
       /* fiori memoriale: oggetto vero con profondita', vedi drawForeground */
         bench(ctx,640-cam,214); bench(ctx,1180-cam,214);
       /* piccioni e negoziante col braccio alzato fermo sono in
@@ -3600,7 +3619,7 @@ function startScene(cfg){
          cammina sopra, ma si passa sia DIETRO (y<y1, marciapiede) sia
          DAVANTI (y>y2, verso la strada). Assi separati: scivola lungo
          l'oggetto, niente blocco totale e niente teletrasporto. */
-      var MEM={albero:[[414,446,220,234],[720,800,212,222]],
+      var MEM={albero:[[378,482,224,234]], /* tronco+fiori ai piedi: passaggio davanti e dietro */
                capaci:[[360,500,226,234],[852,940,220,230],[1004,1018,228,236],[1064,1078,228,236],[1144,1162,228,236]],
                damelio:[[694,846,216,226]],
                cinisi:(game.insideRadio?[[553,727,224,236]]:[]), /* tavolo centro: impronta edicola */
