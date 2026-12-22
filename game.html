@@ -1028,6 +1028,51 @@ button.menu-next .menu-next-go{float:right;font-family:"Press Start 2P",monospac
 .diary-brief{margin:10px 0;padding:9px 13px 7px;border:3px dashed var(--teal);
   border-radius:6px;background:rgba(31,122,114,.10)}
 .diary-brief b{color:var(--teal)}
+
+/* ===== CINEMATICA INIZIALE (solo prima partita, saltabile) ===== */
+#intro-cinematic{position:fixed;inset:0;z-index:120;background:#000;color:#fff;overflow:hidden;cursor:pointer}
+#intro-cinematic.hidden{display:none}
+.intro-scene{position:absolute;inset:0;opacity:0;pointer-events:none}
+.intro-title{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;animation:introScene 4.2s ease both}
+.intro-title small{font-family:"Press Start 2P",monospace;color:var(--gold);letter-spacing:.08em;line-height:1.8}
+.intro-title h2{font-size:clamp(2rem,8vw,4.6rem);line-height:1.05;margin:18px 0 10px}
+.intro-title p{font-size:clamp(1rem,3vw,1.35rem);color:#dbe4f0;margin:0}
+.intro-palermo{animation:introScene 6s ease 4s both;background:linear-gradient(#79b7e8 0 48%,#2e7fb8 48% 62%,#d9c49a 62% 100%)}
+.intro-sun{position:absolute;right:12%;top:10%;width:74px;height:74px;background:#ffd75e;box-shadow:0 0 0 12px rgba(255,215,94,.25);image-rendering:pixelated}
+.intro-skyline{position:absolute;left:0;right:0;bottom:31%;height:34%;background:
+ linear-gradient(#f3e2bd,#f3e2bd) 2% 55%/13% 45% no-repeat,
+ linear-gradient(#e8cfa5,#e8cfa5) 16% 35%/12% 65% no-repeat,
+ linear-gradient(#f7ead0,#f7ead0) 29% 48%/15% 52% no-repeat,
+ linear-gradient(#dfbd8d,#dfbd8d) 45% 25%/12% 75% no-repeat,
+ linear-gradient(#f3e2bd,#f3e2bd) 58% 45%/16% 55% no-repeat,
+ linear-gradient(#e8cfa5,#e8cfa5) 75% 32%/12% 68% no-repeat,
+ linear-gradient(#f7ead0,#f7ead0) 88% 52%/11% 48% no-repeat}
+.intro-skyline:before{content:"";position:absolute;inset:18% 4% 8%;background:repeating-linear-gradient(90deg,transparent 0 34px,#31506e 34px 48px,transparent 48px 76px),repeating-linear-gradient(0deg,transparent 0 28px,rgba(49,80,110,.75) 28px 40px,transparent 40px 62px)}
+.intro-caption{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:min(88%,760px);text-align:center;background:rgba(5,10,18,.78);border:3px solid #000;border-radius:10px;padding:14px 18px;font-size:clamp(1.05rem,3.4vw,1.55rem);font-weight:900;line-height:1.35}
+.intro-street{animation:introScene 6s ease 10s both;background:linear-gradient(#9fd0ef 0 42%,#ead9b8 42% 72%,#59616d 72% 100%)}
+.intro-street:before{content:"";position:absolute;left:0;right:0;top:18%;height:54%;background:repeating-linear-gradient(90deg,#f2dfba 0 92px,#d9b98a 92px 104px,#f7ead0 104px 196px,#c9a978 196px 208px)}
+.intro-street:after{content:"";position:absolute;left:0;right:0;bottom:13%;height:8px;background:repeating-linear-gradient(90deg,#fff 0 54px,transparent 54px 96px)}
+.intro-people{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);display:flex;gap:54px;align-items:flex-end;z-index:2}
+.intro-person{width:58px;height:112px;position:relative;image-rendering:pixelated}
+.intro-person:before{content:"";position:absolute;left:15px;top:0;width:28px;height:28px;background:#e8b58c;box-shadow:inset 0 8px #4a2d1d}
+.intro-person:after{content:"";position:absolute;left:8px;top:30px;width:42px;height:82px;background:linear-gradient(#2f6fb2 0 48%,#24344d 48% 100%);box-shadow:-14px 8px 0 -4px #e8b58c,14px 8px 0 -4px #e8b58c}
+.intro-person.guide{height:128px}.intro-person.guide:after{background:linear-gradient(#b23a48 0 48%,#333 48% 100%)}
+.intro-person.student:before{box-shadow:inset 0 8px #2d1c12,-18px 34px 0 -5px #39a36b}
+.intro-map{animation:introScene 6s ease 16s both;background:radial-gradient(circle at 22% 72%,#315f86 0 18%,transparent 19%),linear-gradient(145deg,#10243a,#173d5c 55%,#0d1c2c)}
+.intro-route{position:absolute;left:10%;right:10%;top:48%;height:6px;background:rgba(255,255,255,.25)}
+.intro-route i{position:absolute;top:50%;width:24px;height:24px;border:4px solid #000;border-radius:50%;background:#64748b;transform:translate(-50%,-50%)}
+.intro-route i:nth-child(1){left:0;animation:introDot .4s ease 16.5s both}.intro-route i:nth-child(2){left:25%;animation:introDot .4s ease 17.5s both}.intro-route i:nth-child(3){left:50%;animation:introDot .4s ease 18.5s both}.intro-route i:nth-child(4){left:75%;animation:introDot .4s ease 19.5s both}.intro-route i:nth-child(5){left:100%;animation:introDot .4s ease 20.5s both}
+.intro-place{position:absolute;top:34%;transform:translateX(-50%);font-family:"Press Start 2P",monospace;font-size:clamp(.58rem,2vw,.82rem);color:#fff;text-align:center;line-height:1.7}
+.intro-final{animation:introScene 4.2s ease 22s both;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px;background:#05080f}
+.intro-final p{font-size:clamp(1.7rem,6vw,3.6rem);font-weight:900;line-height:1.2;max-width:900px}
+.intro-final b{color:var(--gold)}
+.intro-skip{position:absolute;right:16px;bottom:16px;z-index:5;background:rgba(0,0,0,.72);color:#fff;border:2px solid rgba(255,255,255,.65);border-radius:999px;padding:10px 16px;font-weight:900}
+.intro-progress{position:absolute;left:0;bottom:0;height:5px;background:var(--gold);width:0;z-index:6;animation:introProgress 26s linear both}
+@keyframes introScene{0%{opacity:0}8%{opacity:1}88%{opacity:1}100%{opacity:0}}
+@keyframes introDot{to{background:var(--gold);box-shadow:0 0 22px var(--gold)}}
+@keyframes introProgress{to{width:100%}}
+@media(prefers-reduced-motion:reduce){.intro-scene,.intro-progress{animation-duration:.01s!important;animation-delay:0s!important}}
+
 </style>
 </head>
 <body>
@@ -1050,6 +1095,17 @@ button.menu-next .menu-next-go{float:right;font-family:"Press Start 2P",monospac
   </div>
   <noscript><div class="home-wrap"><p style="font-weight:800">Per giocare serve JavaScript attivo nel browser.</p></div></noscript>
 </main>
+
+
+<!-- Cinematica iniziale: solo prima partita, 26 secondi, saltabile con un tocco -->
+<div id="intro-cinematic" class="hidden" role="dialog" aria-modal="true" aria-label="Cinematica iniziale">
+  <section class="intro-scene intro-title"><small>INDAGINE PIXEL ART</small><h2>Palermo:<br>le scelte della memoria</h2><p>Una gita, sei luoghi, una verità da ricostruire.</p></section>
+  <section class="intro-scene intro-palermo"><div class="intro-sun"></div><div class="intro-skyline"></div><div class="intro-caption">Palermo, oggi. La classe arriva in gita.</div></section>
+  <section class="intro-scene intro-street"><div class="intro-people"><div class="intro-person student"></div><div class="intro-person guide"></div></div><div class="intro-caption">La guida ci accoglie: «Guardate bene. Ogni luogo racconta una scelta».</div></section>
+  <section class="intro-scene intro-map"><div class="intro-route"><i></i><i></i><i></i><i></i><i></i></div><span class="intro-place" style="left:10%">PALERMO</span><span class="intro-place" style="left:35%">CINISI</span><span class="intro-place" style="left:60%">BRENTA</span><span class="intro-place" style="left:90%">CITTADELLA<br>PIEROBON</span><div class="intro-caption">Da Palermo a Cinisi, fino a Cittadella: le tappe si accendono una dopo l’altra.</div></section>
+  <section class="intro-scene intro-final"><p>La verità va cercata,<br><b>un indizio alla volta.</b></p></section>
+  <button type="button" class="intro-skip" id="intro-skip">Salta ▸▸</button><div class="intro-progress"></div>
+</div>
 
 <!-- Pausa dentro il gioco: Riprendi, Musica, Effetti, Diario, Torna al menu -->
 <div id="pause-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="Menu di pausa">
@@ -1462,11 +1518,11 @@ brenta:[
 /* ================= STATO ================= */
 var state = {
   points:0, done:{}, stars:{}, unlockedCards:[], finaleUnlocked:false, finaleDone:false,
-  current:null, found:[], cineTimer:null, notes:{}, tutorialDone:false, seenIntro:{}
+  current:null, found:[], cineTimer:null, notes:{}, tutorialDone:false, seenIntro:{}, cinematicSeen:false
 };
 /* salvataggio progressi sul telefono */
 var SAVE_KEY="videogioco-mafia"+location.pathname;
-function saveProgress(){ try{ var d={points:state.points,done:state.done,stars:state.stars,unlockedCards:state.unlockedCards,finaleUnlocked:state.finaleUnlocked,finaleDone:state.finaleDone,notes:state.notes,tutorialDone:state.tutorialDone,seenIntro:state.seenIntro}; localStorage.setItem(SAVE_KEY,JSON.stringify(d)); }catch(e){} }
+function saveProgress(){ try{ var d={points:state.points,done:state.done,stars:state.stars,unlockedCards:state.unlockedCards,finaleUnlocked:state.finaleUnlocked,finaleDone:state.finaleDone,notes:state.notes,tutorialDone:state.tutorialDone,seenIntro:state.seenIntro,cinematicSeen:!!state.cinematicSeen}; localStorage.setItem(SAVE_KEY,JSON.stringify(d)); }catch(e){} }
 function loadProgress(){ try{ var d=JSON.parse(localStorage.getItem(SAVE_KEY)||"null"); if(d) Object.assign(state,d); }catch(e){} }
 function clearProgress(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
 loadProgress(); setInterval(saveProgress,2000); window.addEventListener("beforeunload",saveProgress);
@@ -3817,6 +3873,34 @@ function nextPlayTarget(){
   if(state.finaleUnlocked && !state.finaleDone) return {finale:true,label:"Finale · Scuola Pierobon"};
   return {stage:0,label:"Tappa 1 · "+STAGES[0].place};
 }
+
+/* Cinematica iniziale approvata: 26s, solo prima partita, tocco per saltare.
+   Nessun fullscreen e nessun blocco: alla fine o al tocco parte l'azione scelta. */
+var introTimer=null, introAction=null;
+function finishIntroCinematic(){
+  var box=document.getElementById("intro-cinematic");
+  if(!box || box.classList.contains("hidden")) return;
+  if(introTimer){ clearTimeout(introTimer); introTimer=null; }
+  box.classList.add("hidden");
+  state.cinematicSeen=true; saveProgress();
+  var action=introAction; introAction=null;
+  if(action) action();
+}
+function playWithIntroCinematic(action){
+  if(state.cinematicSeen){ action(); return; }
+  var box=document.getElementById("intro-cinematic");
+  if(!box){ state.cinematicSeen=true; action(); return; }
+  introAction=action;
+  box.classList.remove("hidden");
+  var skip=document.getElementById("intro-skip"); if(skip) skip.focus();
+  introTimer=setTimeout(finishIntroCinematic,26000);
+}
+document.getElementById("intro-cinematic").addEventListener("click",finishIntroCinematic);
+document.addEventListener("keydown",function(e){
+  var box=document.getElementById("intro-cinematic");
+  if(box && !box.classList.contains("hidden") && (e.key==="Escape"||e.key==="Enter"||e.key===" ")){ e.preventDefault(); finishIntroCinematic(); }
+});
+
 function renderHome(){
   inFinale=false;
   stopGame(); stopCine(); updateHud();
@@ -3879,7 +3963,7 @@ function renderHome(){
   }
   function playTarget(){
     sfx("click");
-    if(target.finale) startFinale(); else startStage(target.stage);
+    playWithIntroCinematic(function(){ if(target.finale) startFinale(); else startStage(target.stage); });
   }
   document.getElementById("btn-play").addEventListener("click",playTarget);
   document.getElementById("btn-next-stage-menu").addEventListener("click",playTarget);
@@ -3891,11 +3975,11 @@ function renderHome(){
         btn.blur(); return;
       }
       sfx("click");
-      startStage(i);
+      playWithIntroCinematic(function(){ startStage(i); });
     });
   });
   document.getElementById("card-finale").addEventListener("click",function(){
-    if(state.finaleUnlocked){ sfx("click"); startFinale(); }
+    if(state.finaleUnlocked){ sfx("click"); playWithIntroCinematic(startFinale); }
     else lockedMsg("🔒 Il finale alla Pierobon si sblocca dopo le 6 indagini.");
   });
   scrollTop();
