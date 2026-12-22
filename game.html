@@ -308,6 +308,16 @@ h1,h2,h3{font-family:"Bitter",Georgia,serif}
 .diary-card .dc-years{color:var(--red);font-weight:700}
 .diary-blank-page{opacity:.75;font-style:normal}
 .diary-doodle{font-size:2rem;line-height:1;color:rgba(38,48,74,.5)}
+
+.diary-stamp-done{display:inline-block;transform:rotate(-5deg);border:3px solid #b8860b;color:#8a6508;background:rgba(255,215,0,.18);border-radius:6px;padding:3px 12px;font-family:"Press Start 2P",monospace;font-size:.62rem;margin:4px 0}
+.diary-gold-stars{color:#e0a32e;font-size:1.5rem;letter-spacing:5px;text-shadow:1px 1px 0 #7a5500}
+.diary-proof-list{list-style:none;margin:6px 0;padding:0}.diary-proof-list li{padding:4px 8px;margin:4px 0;border:2px solid rgba(38,48,74,.35);border-radius:8px;background:rgba(255,255,255,.55)}
+.diary-proof-list li.missing{opacity:.45;filter:grayscale(1)}.diary-proof-list .check{color:#147a4a;font-weight:900}
+.diary-quote{border-left:5px solid #e0a32e;background:rgba(255,215,0,.16);padding:8px 12px;margin:8px 0;font-style:italic}
+.diary-route-map{display:flex;align-items:center;gap:3px;margin:12px 0;font-size:.66rem;font-weight:800;text-align:center}
+.diary-route-map .node{flex:none;width:24px;height:24px;line-height:22px;border:3px solid #8a94a6;border-radius:50%;background:#e8ecf2;color:#667}
+.diary-route-map .node.done{border-color:#b8860b;background:#ffd75e;color:#6b4e00;box-shadow:0 0 0 3px rgba(255,215,0,.35)}
+.diary-route-map i{flex:1;height:4px;background:#c8cfd8;border-radius:2px}.diary-route-map i.done{background:#e0a32e}
 .diary-nav{display:flex;align-items:center;gap:10px;margin-top:12px}
 .diary-nav button{flex:none;border:3px solid #000;border-radius:6px;background:var(--paper);color:var(--ink);
   font-family:"Press Start 2P",monospace;font-size:.62rem;padding:10px 14px;box-shadow:3px 3px 0 #000}
@@ -4716,7 +4726,7 @@ function diaryCardHtml(card,s){
   return '<div class="diary-card"><div class="diary-card-head">'+art+
     '<div><div class="dc-name">'+esc(card.name)+'</div>'+
     '<div class="dc-years">'+esc(card.years)+' · '+esc(card.kind)+'</div></div></div>'+
-    '<p>'+esc(card.text)+'</p><p><b>★ '+esc(card.remember)+'</b></p></div>';
+    '<p>'+esc(card.text)+'</p><div class="diary-quote">“'+esc(card.remember)+'”</div></div>';
 }
 function diaryPageHtml(idx){
   var pg=diaryPages()[idx] || {type:"cover"};
@@ -4735,6 +4745,7 @@ function diaryPageHtml(idx){
       'Sfoglia con le frecce: una pagina per schermata.</p>'+
       '<p>✦ Verità: <b>'+state.points+'</b> · Schede: <b>'+
       state.unlockedCards.length+'/'+totalCards()+'</b></p>'+
+      '<div class="diary-route-map" aria-label="Mappa Palermo Cittadella"><span>Palermo</span>'+STAGES.map(function(s){return '<i class="'+(state.done[s.id]?'done':'')+'"></i><span class="node '+(state.done[s.id]?'done':'')+'">'+s.num+'</span>';}).join("")+'<i class="'+(state.finaleDone?'done':'')+'"></i><span>Cittadella</span></div>'+
       '<h3>Le tappe</h3><ul class="diary-route">'+route+
       '<li>★ Finale · Pierobon '+(state.finaleDone?'<span class="ok">✓</span>':state.finaleUnlocked?'▶':'·')+'</li></ul></div>';
   }
@@ -4793,9 +4804,9 @@ function diaryPageHtml(idx){
   /* pagina della tappa: solo la scheda da completare e il punto
      della situazione; note e carta stanno nelle pagine dopo */
   var stars=state.stars[s.id]||0;
-  var html=head+'<h3>La scheda da completare</h3><p>'+incompleteHtml(s,notes)+'</p>';
-  html+='<h3>Le mie note</h3><p>'+notes.length+'/3 prove raccolte'+
-    (stars?' · <b>'+("★★★".slice(0,stars))+'</b>':'')+'</p>';
+  var html=head+(state.done[s.id]?'<div class="diary-stamp-done">✓ COMPLETATA</div> <span class="diary-gold-stars" aria-label="'+stars+' stelle su 3">'+("★★★".slice(0,stars)+"☆☆☆".slice(0,3-stars))+'</span>':'');
+  html+='<h3>La scheda da completare</h3><p>'+incompleteHtml(s,notes)+'</p>';
+  html+='<h3>Le mie note</h3><p>'+notes.length+'/3 prove raccolte</p><ul class="diary-proof-list">'+s.clues.map(function(c,ci){var got=notes.indexOf(ci)>=0;return '<li class="'+(got?'got':'missing')+'">'+c.icon+' '+esc(c.title)+' '+(got?'<span class="check">✓</span>':'<span>da trovare</span>')+'</li>';}).join("")+'</ul>';
   if(notes.length<3)
     html+='<p class="diary-blank-page">…mancano ancora '+(3-notes.length)+
       (notes.length===2?' prova':' prove')+' da raccogliere in questa tappa.</p>';
