@@ -2562,7 +2562,7 @@ function foregroundDepth(sceneId){
     albero:[["memorial",220],["pigeons",236],["shopkeeper",216]],
     capaci:[["memorial",232],["edicola",228],["signpost",234],["highway",234],["pigeons",236]],
     damelio:[["memorial",224]],
-    cinisi:(game&&game.insideRadio)?[["peppino",230],["table",238]]:[["scooter",238],["flyer",300]],
+    cinisi:(game&&game.insideRadio)?[["peppino",228],["table",236]]:[["scooter",238],["flyer",300]],
     brenta:[["sign1",238],["fence",222],["ducks",240],["bike",236],["sign2",238]]
   }[sceneId]||[];
 }
@@ -2619,36 +2619,33 @@ function drawForeground(ctx,cam,t,sceneId,onlyId){
     }
   }else if(sceneId==="cinisi"){
     if(item("peppino")){
-    /* Peppino seduto al microfono, dentro la vera piccola Radio Aut */
-    R(ctx,884-cam,232,54,6,"rgba(0,0,0,.28)");
-    R(ctx,902-cam,196,34,38,"#7a4a34"); R(ctx,902-cam,196,34,7,"#96603f"); /* giacca */
-    R(ctx,914-cam,202,10,24,"#f6eeda"); /* camicia */
-    R(ctx,906-cam,168,27,29,"#eeb98e"); R(ctx,906-cam,168,27,8,"#2e2620"); /* testa/capelli */
-    R(ctx,904-cam,176,6,18,"#2e2620"); R(ctx,929-cam,176,5,16,"#2e2620");
-    R(ctx,912-cam,184,4,4,"#141a28"); R(ctx,924-cam,184,4,4,"#141a28");
-    R(ctx,910-cam,192,18,5,"#4a2f1d"); /* barba */
-    R(ctx,930-cam,205,34,9,"#7a4a34"); R(ctx,958-cam,208,12,8,"#eeb98e"); /* braccio verso mixer */
-    R(ctx,896-cam,228,42,8,"#2b3442"); R(ctx,900-cam,234,8,10,"#22262f"); R(ctx,926-cam,234,8,10,"#22262f");
+    /* Peppino seduto, proporzionato al protagonista (adulto seduto) */
+    R(ctx,908-cam,230,34,4,"rgba(0,0,0,.28)");
+    R(ctx,916-cam,205,20,24,"#7a4a34"); R(ctx,916-cam,205,20,4,"#96603f");
+    R(ctx,923-cam,209,6,15,"#f6eeda");
+    R(ctx,918-cam,188,16,17,"#eeb98e"); R(ctx,918-cam,188,16,5,"#2e2620");
+    R(ctx,917-cam,193,3,10,"#2e2620"); R(ctx,932-cam,193,3,9,"#2e2620");
+    R(ctx,921-cam,197,2,2,"#141a28"); R(ctx,928-cam,197,2,2,"#141a28");
+    R(ctx,920-cam,202,12,3,"#4a2f1d");
+    R(ctx,934-cam,210,20,5,"#7a4a34"); R(ctx,952-cam,212,7,5,"#eeb98e");
+    R(ctx,913-cam,226,26,5,"#2b3442"); R(ctx,916-cam,230,5,6,"#22262f"); R(ctx,931-cam,230,5,6,"#22262f");
     }
     if(item("table")){
-    /* tavolo vero dentro la sede: piano, gambe, microfono, mixer, cuffie, fogli */
-    R(ctx,798-cam,240,330,7,"rgba(0,0,0,.25)");
-    R(ctx,818-cam,214,10,28,"#5a3d26"); R(ctx,1094-cam,214,10,28,"#5a3d26");
-    R(ctx,806-cam,202,316,13,"#8a5a34"); R(ctx,806-cam,202,316,4,"#a8703e");
-    R(ctx,972-cam,158,7,45,"#cfd4d8");                 /* asta microfono */
-    R(ctx,958-cam,132,36,29,"#4a5262");                /* microfono */
-    R(ctx,962-cam,137,28,6,"#8b93a3"); R(ctx,962-cam,147,28,5,"#2e3442");
-    R(ctx,1018-cam,178,58,24,"#e0a32e");                /* mixer */
+    /* tavolo radio a misura umana: piano all'altezza della vita */
+    R(ctx,888-cam,236,178,5,"rgba(0,0,0,.25)");
+    R(ctx,900-cam,214,6,22,"#5a3d26"); R(ctx,1046-cam,214,6,22,"#5a3d26");
+    R(ctx,892-cam,206,170,8,"#8a5a34"); R(ctx,892-cam,206,170,3,"#a8703e");
+    R(ctx,968-cam,178,4,29,"#cfd4d8");
+    R(ctx,960-cam,162,20,17,"#4a5262"); R(ctx,963-cam,165,14,4,"#8b93a3"); R(ctx,963-cam,172,14,3,"#2e3442");
+    R(ctx,994-cam,190,34,16,"#e0a32e");
     ctx.fillStyle="#141a28";
-    for(var mx2=0;mx2<7;mx2++) ctx.fillRect(1024+mx2*7-cam,183,4,13);
-    R(ctx,1088-cam,184,34,18,"#2e3442");                /* cuffie */
-    R(ctx,1093-cam,178,24,7,"#141a28");
-    R(ctx,846-cam,190,46,10,"#f6eeda");                 /* fogli della diretta */
-    ctx.fillStyle="#4a5262"; ctx.fillRect(851-cam,193,34,2); ctx.fillRect(851-cam,197,26,2);
-    R(ctx,902-cam,188,38,9,"#efe2c8"); ctx.fillStyle="#4a5262"; ctx.fillRect(907-cam,191,27,2);
-    if(Math.floor(t*1.6)%2===0) R(ctx,1050-cam,156,13,13,"#e04a3a"); /* spia ON AIR */
-    R(ctx,1042-cam,170,29,6,"#141a28");
-    ctx.strokeStyle="#141a28"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(976-cam,202); ctx.quadraticCurveTo(1010-cam,226,1062-cam,208); ctx.stroke(); /* cavo */
+    for(var mx2=0;mx2<5;mx2++) ctx.fillRect(998+mx2*6-cam,193,3,9);
+    R(ctx,1034-cam,194,20,12,"#2e3442"); R(ctx,1037-cam,190,14,5,"#141a28");
+    R(ctx,908-cam,198,28,7,"#f6eeda");
+    ctx.fillStyle="#4a5262"; ctx.fillRect(912-cam,200,20,1); ctx.fillRect(912-cam,203,15,1);
+    if(Math.floor(t*1.6)%2===0) R(ctx,1010-cam,176,8,8,"#e04a3a");
+    R(ctx,1005-cam,185,18,4,"#141a28");
+    ctx.strokeStyle="#141a28"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(970-cam,206); ctx.quadraticCurveTo(1000-cam,220,1038-cam,208); ctx.stroke();
     }
     if(item("scooter")) scooter(ctx,1246-cam,234,"#e0a32e");
     if(item("flyer")){
@@ -2675,55 +2672,50 @@ function drawForeground(ctx,cam,t,sceneId,onlyId){
 /* Interno vero e piccolo di Radio Aut: stanza povera degli anni Settanta,
    ridisegnata in codice pixel art. Il tavolo sta qui, non in strada. */
 function drawRadioInterior(ctx,cam,t){
-  R(ctx,0,0,VW,214,"#e8dcc0"); R(ctx,0,0,VW,24,"#8a6a4a");
+  /* stanza piccola e proporzionata: parete, pavimento, oggetti a misura umana */
+  R(ctx,0,0,VW,214,"#e8dcc0"); R(ctx,0,0,VW,16,"#8a6a4a");
   ctx.fillStyle="rgba(90,61,38,.35)";
-  for(var bx=30;bx<WORLD;bx+=150) ctx.fillRect(bx-cam,18,12,22); /* travi */
-  ctx.fillStyle="rgba(0,0,0,.07)";
-  for(var yy=42;yy<214;yy+=18) ctx.fillRect(0,yy,VW,2);
-  for(var xx=0;xx<VW;xx+=54) ctx.fillRect(xx-(cam%54),24,2,190);
-  /* pavimento a piastrelle siciliane, ci si cammina sopra */
-  R(ctx,0,214,VW,VH-214,"#b98a58"); R(ctx,0,214,VW,5,"#8a5a34");
-  ctx.fillStyle="rgba(90,61,38,.35)";
+  for(var bx=260;bx<1080;bx+=150) ctx.fillRect(bx-cam,12,8,16);
+  ctx.fillStyle="rgba(0,0,0,.06)";
+  for(var yy=48;yy<214;yy+=22) ctx.fillRect(180-cam,yy,920,2);
+  R(ctx,0,214,VW,VH-214,"#b98a58"); R(ctx,0,214,VW,4,"#8a5a34");
+  ctx.fillStyle="rgba(90,61,38,.30)";
   for(var fy=232;fy<VH;fy+=18) ctx.fillRect(0,fy,VW,2);
-  for(var fx=0;fx<VW;fx+=46) ctx.fillRect(fx-(cam%46),214,2,VH-214);
-  ctx.fillStyle="rgba(194,59,46,.35)";
-  for(var tx=23;tx<VW;tx+=92) ctx.fillRect(tx-(cam%92),240,18,12);
-  /* pareti laterali della stanza piccola */
-  R(ctx,120-cam,24,14,238,"#cbb28a"); R(ctx,1206-cam,24,14,238,"#cbb28a");
-  /* porta di uscita a sinistra */
-  R(ctx,196-cam,104,58,110,"#e8e2d2"); R(ctx,202-cam,110,46,104,"#5a3d26");
-  R(ctx,207-cam,116,16,34,"#f2c96b"); R(ctx,227-cam,116,16,34,"#d8a24a");
-  R(ctx,240-cam,164,5,5,"#f2c94c"); R(ctx,190-cam,212,70,6,"#9aa0a8");
-  signText(ctx,225-cam,88,"USCITA","#141a28","#f2c94c",9);
-  /* insegna e frequenza */
-  R(ctx,348-cam,42,190,48,"#141a28"); R(ctx,353-cam,47,180,38,"#c23b2e");
-  ctx.fillStyle="#fff"; ctx.font="bold 25px 'Courier New',monospace"; ctx.textAlign="center";
-  ctx.fillText("RADIO AUT",443-cam,72); ctx.textAlign="left";
-  ctx.fillStyle="#f6eeda"; ctx.font="bold 10px 'Courier New',monospace"; ctx.textAlign="center";
-  ctx.fillText("98.8 MHz",443-cam,104); ctx.textAlign="left";
-  /* volantini e manifesti sul muro */
-  drawFlyer(ctx,586-cam,132,t,true); drawFlyer(ctx,634-cam,140,t,false); drawFlyer(ctx,680-cam,132,t,true);
-  R(ctx,720-cam,92,86,58,"#f6eeda"); R(ctx,720-cam,92,86,10,"#141a28");
-  ctx.fillStyle="#c23b2e"; ctx.font="bold 13px 'Courier New',monospace"; ctx.textAlign="center";
-  ctx.fillText("ONDA PAZZA",763-cam,122);
-  ctx.fillStyle="#4a5262"; ctx.font="bold 8px 'Courier New',monospace";
-  ctx.fillText("PAROLE LIBERE",763-cam,138); ctx.textAlign="left";
-  /* finestra con luce calda */
-  R(ctx,1018-cam,48,132,92,"#5a3a24"); R(ctx,1025-cam,55,118,78,"#f7d154");
-  R(ctx,1025-cam,55,30,78,"#f6eeda"); R(ctx,1113-cam,55,30,78,"#efe2c8");
-  R(ctx,1081-cam,55,6,78,"#5a3a24"); R(ctx,1025-cam,91,118,5,"#5a3a24");
-  ctx.fillStyle="rgba(247,209,84,.20)"; ctx.beginPath();
-  ctx.moveTo(1025-cam,133); ctx.lineTo(1143-cam,133); ctx.lineTo(1190-cam,240); ctx.lineTo(960-cam,240); ctx.closePath(); ctx.fill();
-  /* scaffale povero con nastri, dischi e radio di riserva */
-  R(ctx,330-cam,150,150,8,"#8a5a34"); R(ctx,338-cam,158,8,34,"#5a3d26"); R(ctx,464-cam,158,8,34,"#5a3d26");
-  for(var tp=0;tp<7;tp++){ R(ctx,340+tp*18-cam,126,13,24,["#c23b2e","#2e5a8a","#e0a32e","#3e7d3a"][tp%4]); }
-  R(ctx,452-cam,118,34,32,"#4a5262"); ctx.strokeStyle="#141a28"; ctx.lineWidth=3;
-  ctx.beginPath(); ctx.arc(469-cam,134,10,0,Math.PI*2); ctx.stroke();
-  /* sedia vuota e cavi sul pavimento */
-  R(ctx,760-cam,202,38,7,"#5a3d26"); R(ctx,764-cam,209,6,28,"#3d2817"); R(ctx,788-cam,209,6,28,"#3d2817");
-  R(ctx,760-cam,174,7,30,"#5a3d26"); R(ctx,760-cam,174,34,6,"#5a3d26");
-  ctx.strokeStyle="rgba(20,26,40,.75)"; ctx.lineWidth=2; ctx.beginPath();
-  ctx.moveTo(820-cam,238); ctx.quadraticCurveTo(930-cam,254,1040-cam,240); ctx.stroke();
+  for(var fx=0;fx<VW;fx+=42) ctx.fillRect(fx-(cam%42),214,2,VH-214);
+  R(ctx,180-cam,16,10,246,"#cbb28a"); R(ctx,1090-cam,16,10,246,"#cbb28a");
+  /* porta di uscita a misura del protagonista */
+  R(ctx,252-cam,158,40,56,"#e8e2d2"); R(ctx,256-cam,162,32,52,"#5a3d26");
+  R(ctx,260-cam,166,10,20,"#f2c96b"); R(ctx,273-cam,166,10,20,"#d8a24a");
+  R(ctx,282-cam,190,4,4,"#f2c94c"); R(ctx,248-cam,212,48,4,"#9aa0a8");
+  signText(ctx,272-cam,146,"USCITA","#141a28","#f2c94c",8);
+  /* insegna piccola */
+  R(ctx,392-cam,92,116,34,"#141a28"); R(ctx,396-cam,96,108,26,"#c23b2e");
+  ctx.fillStyle="#fff"; ctx.font="bold 16px 'Courier New',monospace"; ctx.textAlign="center";
+  ctx.fillText("RADIO AUT",450-cam,114); ctx.textAlign="left";
+  ctx.fillStyle="#4a5262"; ctx.font="bold 9px 'Courier New',monospace"; ctx.textAlign="center";
+  ctx.fillText("98.8 MHz",450-cam,140); ctx.textAlign="left";
+  drawFlyer(ctx,548-cam,150,t,true); drawFlyer(ctx,586-cam,156,t,false); drawFlyer(ctx,624-cam,150,t,true);
+  R(ctx,680-cam,112,64,42,"#f6eeda"); R(ctx,680-cam,112,64,8,"#141a28");
+  ctx.fillStyle="#c23b2e"; ctx.font="bold 10px 'Courier New',monospace"; ctx.textAlign="center";
+  ctx.fillText("ONDA PAZZA",712-cam,134);
+  ctx.fillStyle="#4a5262"; ctx.font="bold 7px 'Courier New',monospace";
+  ctx.fillText("PAROLE LIBERE",712-cam,146); ctx.textAlign="left";
+  /* finestra proporzionata sopra il tavolo */
+  R(ctx,936-cam,104,76,52,"#5a3a24"); R(ctx,941-cam,109,66,42,"#f7d154");
+  R(ctx,941-cam,109,16,42,"#f6eeda"); R(ctx,991-cam,109,16,42,"#efe2c8");
+  R(ctx,972-cam,109,4,42,"#5a3a24"); R(ctx,941-cam,128,66,3,"#5a3a24");
+  ctx.fillStyle="rgba(247,209,84,.16)"; ctx.beginPath();
+  ctx.moveTo(941-cam,151); ctx.lineTo(1007-cam,151); ctx.lineTo(1040-cam,232); ctx.lineTo(900-cam,232); ctx.closePath(); ctx.fill();
+  /* scaffale basso con nastri e radiolina */
+  R(ctx,366-cam,178,92,5,"#8a5a34"); R(ctx,372-cam,183,5,24,"#5a3d26"); R(ctx,446-cam,183,5,24,"#5a3d26");
+  for(var tp=0;tp<5;tp++){ R(ctx,374+tp*12-cam,162,9,16,["#c23b2e","#2e5a8a","#e0a32e","#3e7d3a"][tp%4]); }
+  R(ctx,434-cam,158,22,20,"#4a5262"); ctx.strokeStyle="#141a28"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(445-cam,168,6,0,Math.PI*2); ctx.stroke();
+  /* sedia vuota piccola e cavo */
+  R(ctx,838-cam,216,24,5,"#5a3d26"); R(ctx,841-cam,221,4,17,"#3d2817"); R(ctx,856-cam,221,4,17,"#3d2817");
+  R(ctx,838-cam,196,5,22,"#5a3d26"); R(ctx,838-cam,196,22,4,"#5a3d26");
+  ctx.strokeStyle="rgba(20,26,40,.65)"; ctx.lineWidth=1; ctx.beginPath();
+  ctx.moveTo(860-cam,238); ctx.quadraticCurveTo(930-cam,248,1010-cam,240); ctx.stroke();
 }
 
 /* --- le 6 scene moderne, una per tappa --- */
@@ -3323,7 +3315,7 @@ function startScene(cfg){
     if(game.moving){
       var prevX=game.x, prevY=game.y;
       var insideRadio=game.sceneId==="cinisi"&&game.insideRadio;
-      var nx=Math.max(insideRadio?165:46,Math.min(insideRadio?1175:WORLD-40,game.x+mx*148*dt));
+      var nx=Math.max(insideRadio?215:46,Math.min(insideRadio?1065:WORLD-40,game.x+mx*148*dt));
       var ny=Math.max(insideRadio?202:sc2.walk[0],Math.min(insideRadio?262:sc2.walk[1],game.y+my*74*dt));
       /* Oggetti veri: impronta stretta a terra [x1,x2,y1,y2]. Non ci si
          cammina sopra, ma si passa sia DIETRO (y<y1, marciapiede) sia
@@ -3332,7 +3324,7 @@ function startScene(cfg){
       var MEM={albero:[[720,800,212,222]],
                capaci:[[360,500,226,234],[852,940,220,230],[1004,1018,228,236],[1064,1078,228,236],[1144,1162,228,236]],
                damelio:[[694,846,216,226]],
-               cinisi:(game.insideRadio?[[800,1126,226,240]]:[])}[game.sceneId]||[];
+               cinisi:(game.insideRadio?[[890,1064,224,236]]:[])}[game.sceneId]||[];
       function hitsObj(x,y){ return MEM.some(function(z){ return x>z[0]&&x<z[1]&&y>z[2]&&y<z[3]; }); }
       if(hitsObj(prevX,prevY) || !hitsObj(nx,ny)){ game.x=nx; game.y=ny; }
       else if(!hitsObj(nx,prevY)){ game.x=nx; }
@@ -3348,7 +3340,7 @@ function startScene(cfg){
       game.proofs.forEach(function(px,pi){ if(Math.abs(px-game.x)<46) near=pi; });
     game.near=near;
     game.nearDoor=game.sceneId==="cinisi"&&!game.insideRadio&&Math.abs(game.x-477)<86;
-    game.nearExit=game.sceneId==="cinisi"&&game.insideRadio&&Math.abs(game.x-225)<86;
+    game.nearExit=game.sceneId==="cinisi"&&game.insideRadio&&Math.abs(game.x-272)<70;
   }
   function draw(){
     var ctx2=game.ctx, cam=Math.round(game.cam), t=game.t, sc3=game.scene;
@@ -3402,7 +3394,7 @@ function startScene(cfg){
 function enterRadioAut(){
   if(!game || game.sceneId!=="cinisi" || game.insideRadio) return;
   game.outdoorPos={x:game.x,y:game.y,dir:game.dir,cam:game.cam};
-  game.insideRadio=true; game.x=320; game.y=238; game.dir=1; game.targetX=null;
+  game.insideRadio=true; game.x=340; game.y=238; game.dir=1; game.targetX=null;
   game.cam=game.clampCam(game.x); game.near=-1; game.nearDoor=false;
   sfx("click");
   if(!game.radioVisited){
@@ -3432,7 +3424,7 @@ function gameInteract(){
   /* controllo diretto, non solo nearDoor aggiornato nel frame:
      in libera le prove sono gia' complete e l'ingresso deve funzionare comunque */
   if(game.sceneId==="cinisi" && !game.insideRadio && Math.abs(game.x-477)<86){ enterRadioAut(); return; }
-  if(game.sceneId==="cinisi" && game.insideRadio && Math.abs(game.x-225)<86){ exitRadioAut(); return; }
+  if(game.sceneId==="cinisi" && game.insideRadio && Math.abs(game.x-272)<70){ exitRadioAut(); return; }
   if(game.near>=0 && game.onExamine) game.onExamine(game.near);
   /* lontano da tutto non succede niente: la freccetta indica solo
      dove andare, non dice mai di premere il tasto */
