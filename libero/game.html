@@ -1570,7 +1570,8 @@ function initFreeState(){
 initFreeState();
 /* salvataggio progressi sul telefono */
 var SAVE_KEY="videogioco-mafia"+location.pathname;
-function saveProgress(){ try{ var d={points:state.points,done:state.done,stars:state.stars,unlockedCards:state.unlockedCards,finaleUnlocked:state.finaleUnlocked,finaleDone:state.finaleDone,quizAwarded:state.quizAwarded||{},notes:state.notes,tutorialDone:state.tutorialDone,seenIntro:state.seenIntro}; localStorage.setItem(SAVE_KEY,JSON.stringify(d)); }catch(e){} }
+var lastSaveJson="";
+function saveProgress(){ try{ var d={points:state.points,done:state.done,stars:state.stars,unlockedCards:state.unlockedCards,finaleUnlocked:state.finaleUnlocked,finaleDone:state.finaleDone,quizAwarded:state.quizAwarded||{},notes:state.notes,tutorialDone:state.tutorialDone,seenIntro:state.seenIntro}; var json=JSON.stringify(d); if(json===lastSaveJson) return; localStorage.setItem(SAVE_KEY,json); lastSaveJson=json; }catch(e){} }
 function loadProgress(){ try{ var d=JSON.parse(localStorage.getItem(SAVE_KEY)||"null"); if(!d||typeof d!=="object"||Array.isArray(d)) return;
   /* salvataggio validato campo per campo: un dato corrotto o di una
      vecchia versione non deve bloccare l'avvio ne' finire in innerHTML */
@@ -1590,7 +1591,7 @@ function loadProgress(){ try{ var d=JSON.parse(localStorage.getItem(SAVE_KEY)||"
   state.quizAwarded={};
   if(d.quizAwarded&&typeof d.quizAwarded==="object") for(var qi=0;qi<FINALE.quiz.length;qi++) if(d.quizAwarded[qi]===true) state.quizAwarded[qi]=true;
 }catch(e){} }
-function clearProgress(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+function clearProgress(){ lastSaveJson=""; try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
 loadProgress(); setInterval(saveProgress,2000); window.addEventListener("beforeunload",saveProgress);
 window.addEventListener("pagehide",saveProgress);
 initFreeState(); /* libera: tutto sbloccato anche con un salvataggio vecchio/corrotto */
@@ -1729,8 +1730,7 @@ function pianoNote(midi,vol,delay,dur){
   });
 }
 function musicWanted(){
-  var shell=document.getElementById("game-shell");
-  return musicOn&&musicVolume>0&&!paused&&!!game&&!game.preview&&shell&&shell.classList.contains("playing");
+  return musicOn&&musicVolume>0&&!paused&&!!game&&!game.preview&&typeof shellEl!=="undefined"&&shellEl&&shellEl.classList.contains("playing");
 }
 /* Stessa melodia piano, carattere diverso per tappa (volume basso sotto ambiente). */
 var MUSIC_PROFILES={
@@ -1768,9 +1768,8 @@ function updateMusic(){
 }
 
 function desiredProfile(){
-  if(!sfxOn||paused||!game||game.preview) return null;
-  var shell=document.getElementById("game-shell");
-  if(!shell||!shell.classList.contains("playing")) return null;
+  if(!sfxOn||sfxVolume<=0||paused||!game||game.preview) return null;
+  if(typeof shellEl==="undefined"||!shellEl||!shellEl.classList.contains("playing")) return null;
   if(game.sceneId==="cinisi"&&game.insideRadio) return "radio";
   if(game.sceneId==="brenta") return "brenta";
   if(game.sceneId==="aula"||game.sceneId==="pierobon") return "aula";
@@ -1856,7 +1855,7 @@ document.addEventListener("visibilitychange",function(){
 document.addEventListener("pointerdown",unlockAudio);
 document.addEventListener("keydown",unlockAudio);
 function sfx(kind){
-  if(!sfxOn) return;
+  if(!sfxOn||sfxVolume<=0) return;
   if(!ensureAudio()) return;
   if(kind==="click") tone(76,0.07,"sine",0.025);
   else if(kind==="blip") tone(84,0.06,"sine",0.018);
@@ -1892,6 +1891,7 @@ function controlsHtml(){ return ""; } /* niente joystick/frecce/tasto ESAMINA: t
    strada (o fiume) davanti. Mondo più largo dello schermo: la camera
    segue lo studente mentre cammina fino alle prove. */
 var VW = 480, VH = 300, WORLD = 1340;
+var REDUCED_MOTION=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 var game = null;
 function fitSceneCanvas(canvas){
   var box=canvas.parentElement;
@@ -2961,15 +2961,16 @@ function courtDesk(ctx,x,y,w,depth,frontH){
   R(ctx,x+w+depth-10,y+11+frontH,7,26,"#3d2817");
 }
 
-function foregroundDepth(sceneId){
-  return {
+var FOREGROUND_DEPTH={
     albero:[["tree",228],["pigeons",236],["shopkeeper",216]],
     capaci:[["memorial",232],["edicola",228],["signpost",234],["highway",234],["pigeons",236]],
     damelio:[["memorial",224],["edicola",228],["signpost",234]],
-    cinisi:(game&&game.insideRadio)?[["peppino",228],["table",236]]:[["scooter",238],["flyer",300]],
+    cinisiOut:[["scooter",238],["flyer",300]],cinisiIn:[["peppino",228],["table",236]],
     aula:[["judges",214],["publicBack",216],["lawyers",228],["publicFront",238],["evidence",240]],
-    brenta:[["fence",196],["ducks",182],["map",232],["bike",236],["sign1",238],["sign2",238],["villaGate",238]]
-  }[sceneId]||[];
+    brenta:[["fence",196],["ducks",182],["map",232],["bike",236],["sign1",238],["sign2",238],["villaGate",238]]};
+function foregroundDepth(sceneId){
+  if(sceneId==="cinisi") return (game&&game.insideRadio)?FOREGROUND_DEPTH.cinisiIn:FOREGROUND_DEPTH.cinisiOut;
+  return FOREGROUND_DEPTH[sceneId]||FOREGROUND_DEPTH.cinisiOut;
 }
 function drawForeground(ctx,cam,t,sceneId,onlyId){
   function item(id){ return !onlyId || onlyId===id; }
@@ -3814,8 +3815,7 @@ function drawObjectiveArrow(ctx,cam,t,sc){
   }
   if(target<0) return; /* tutte raccolte: nessuna freccetta */
   if(Math.abs(target-game.x)<46) return; /* arrivato: sparisce */
-  var reduce=!!(window.matchMedia &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var reduce=REDUCED_MOTION;
   var bounce=reduce?2:Math.round((Math.sin(t*5)+1)*2); /* 0..4 px */
   var sx=target-cam, x, y, rot=0;
   if(sx<16){ x=24+bounce; y=sc.walk[0]-40; rot=Math.PI/2; }
@@ -3841,13 +3841,15 @@ function drawObjectiveArrow(ctx,cam,t,sc){
 
 /* impronte a terra degli oggetti veri [x1,x2,y1,y2]: valgono per
    protagonista e passanti, nessuno ci cammina sopra */
-function collisionZones(sceneId,insideRadio){
-  return {albero:[[378,482,224,234]],
+var COLLISION_ZONES={albero:[[378,482,224,234]],
           capaci:[[360,500,226,234],[852,940,220,230],[1004,1018,228,236],[1064,1078,228,236],[1144,1162,228,236]],
           damelio:[[694,846,216,226],[1024,1040,228,236],[1228,1308,220,230]],
-          cinisi:(insideRadio?[[553,727,224,236]]:[]),
+          cinisiOut:[],cinisiIn:[[553,727,224,236]],
           aula:[[64,506,220,236],[1154,1386,220,236],[514,826,220,236],[464,560,220,244],[764,860,220,244],[840,1036,220,248],[590,754,220,254]],
-          brenta:[[432,448,230,240],[680,692,222,234],[744,756,222,234],[772,820,228,238],[1278,1294,230,240],[980,1122,232,240]]}[sceneId]||[];
+          brenta:[[432,448,230,240],[680,692,222,234],[744,756,222,234],[772,820,228,238],[1278,1294,230,240],[980,1122,232,240]]};
+function collisionZones(sceneId,insideRadio){
+  if(sceneId==="cinisi") return insideRadio?COLLISION_ZONES.cinisiIn:COLLISION_ZONES.cinisiOut;
+  return COLLISION_ZONES[sceneId]||COLLISION_ZONES.cinisiOut;
 }
 function hitsCollision(sceneId,insideRadio,x,y){
   return collisionZones(sceneId,insideRadio).some(function(z){ return x>z[0]&&x<z[1]&&y>z[2]&&y<z[3]; });
@@ -3925,13 +3927,24 @@ function startScene(cfg){
       var inside=game.sceneId==="cinisi"&&game.insideRadio;
       var targetY=Math.max(inside?218:sc.walk[0],Math.min(inside?262:sc.walk[1],wy));
       var tapped=-1,best=86;
-      if(game.sceneId!=="cinisi"||inside) game.proofs.forEach(function(px,pi){ var d=Math.abs(px-wx); if(d<best){best=d;tapped=pi;} });
+      /* solo tocchi sulla scena giocabile: cliccare il cielo sopra una
+         prova non deve esaminarla da lontano */
+      var tapOnScene=wy>=105&&wy<=VH;
+      if(tapOnScene&&(game.sceneId!=="cinisi"||inside)) game.proofs.forEach(function(px,pi){ var d=Math.abs(px-wx); if(d<best){best=d;tapped=pi;} });
       var doorX=inside?412:477;
-      if(game.sceneId==="cinisi"&&Math.abs(doorX-wx)<86){
-        game.pendingDoor=true; game.targetX=doorX; game.targetY=targetY;
+      function safeTargetY(tx){
+        var zones=collisionZones(game.sceneId,inside);
+        for(var zi=0;zi<zones.length;zi++){ var z=zones[zi];
+          if(tx>z[0]&&tx<z[1]&&targetY>z[2]&&targetY<z[3])
+            return Math.min(inside?262:sc.walk[1],z[3]+8);
+        }
+        return targetY;
+      }
+      if(tapOnScene&&game.sceneId==="cinisi"&&Math.abs(doorX-wx)<86){
+        game.pendingDoor=true; game.targetX=doorX; game.targetY=safeTargetY(doorX);
         if(Math.abs(game.x-doorX)<86){ game.pendingDoor=false; game.targetX=null; gameInteract(); }
       }else if(tapped>=0){
-        game.pendingExamine=tapped; game.targetX=game.proofs[tapped]; game.targetY=targetY;
+        game.pendingExamine=tapped; game.targetX=game.proofs[tapped]; game.targetY=safeTargetY(game.proofs[tapped]);
         if(Math.abs(game.x-game.proofs[tapped])<46){ game.pendingExamine=-1; game.targetX=null; game.near=tapped; gameInteract(); }
       }else{
         game.targetX=Math.max(inside?405:60,Math.min(inside?875:WORLD-50,wx));
@@ -4064,14 +4077,14 @@ function startScene(cfg){
       else if(a.kind==="player"){
         /* il ragazzo e' piu' basso dei passanti adulti, in ogni punto del marciapiede */
         var walkRange=game.insideRadio?[218,262]:sc3.walk;
-        var ps=0.56+((game.y-walkRange[0])/(walkRange[1]-walkRange[0]))*0.13;
-        var look=Object.assign({},PLAYER_LOOK,{scale:ps});
-        person(ctx2,game.x-cam,game.y,game.dir,game.phase,game.moving,look);
+        PLAYER_LOOK.scale=0.56+((game.y-walkRange[0])/(walkRange[1]-walkRange[0]))*0.13;
+        person(ctx2,game.x-cam,game.y,game.dir,game.phase,game.moving,PLAYER_LOOK);
       }else{
         var n=a.n;
         var ns=n.kid ? 0.56+((n.y-sc3.walk[0])/(sc3.walk[1]-sc3.walk[0]))*0.13
                      : 0.78+((n.y-sc3.walk[0])/(sc3.walk[1]-sc3.walk[0]))*0.15;
-        person(ctx2,n.x-cam,n.y+(n.standing?Math.round(Math.sin(n.phase)*1.2):0),n.dir,n.phase,!n.standing,Object.assign({},n.look,{scale:ns}));
+        n.look.scale=ns;
+        person(ctx2,n.x-cam,n.y+(n.standing?Math.round(Math.sin(n.phase)*1.2):0),n.dir,n.phase,!n.standing,n.look);
       }
     });
     /* autobus in primo piano: copre chi ci passa dietro */
@@ -5453,7 +5466,7 @@ function renderEnding(score){
   document.getElementById("pause-overlay").classList.add("hidden");
   exitGameMode();
   app.className="wrap screen-home";
-  state.finaleDone=true; updateHud();
+  state.finaleDone=true; saveProgress(); updateHud();
   var quizStars=score>=5?3:score>=3?2:1;
   var msg=score>=5 ? "Diario completo e memoria di ferro: la classe è pronta a raccontare questa storia."
         : score>=3 ? "Buon lavoro, detective: hai ricostruito i fatti principali. Il diario è completo!"
@@ -5548,6 +5561,7 @@ document.getElementById("pause-sfx-volume").addEventListener("input",function(){
   sfxVolume=Math.max(0,Math.min(100,Math.round(+this.value||0)));
   document.getElementById("pause-sfx-volume-value").textContent=sfxVolume+"%";
   saveAudioSettings(); applyAudioVolumes();
+  if(sfxVolume<=0) stopAmbient(); else if(sfxOn&&!paused) startAmbient();
 });
 document.getElementById("pause-sfx-volume").addEventListener("change",function(){ if(sfxOn) sfx("click"); });
 document.getElementById("pause-diary").addEventListener("click",function(){
@@ -5585,17 +5599,7 @@ document.getElementById("diary-next").addEventListener("click",function(){ flipD
 document.getElementById("diary-overlay").addEventListener("click",function(e){
   if(e.target===this) closeDiary();
 });
-/* sfoglia anche con il dito sul quaderno */
-var diaryTouchX=null;
-document.getElementById("diary-book").addEventListener("touchstart",function(e){
-  diaryTouchX=e.changedTouches[0].clientX;
-},{passive:true});
-document.getElementById("diary-book").addEventListener("touchend",function(e){
-  if(diaryTouchX===null) return;
-  var dx=e.changedTouches[0].clientX-diaryTouchX;
-  diaryTouchX=null;
-  if(dx<-48) flipDiary(1); else if(dx>48) flipDiary(-1);
-},{passive:true});
+/* diario: si sfoglia solo con le freccette, niente swipe */
 renderHome();
 window.__gameReady=true;
 /* Foto reali Wikimedia 1280px: preload in background a bassa priorita',
