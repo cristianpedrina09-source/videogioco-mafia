@@ -2521,7 +2521,7 @@ function drawDucks(ctx,cam,t){
   for(var i=0;i<3;i++){
     var dx=((i*430+Math.floor(t*16))%(WORLD+240))-120-cam;
     if(dx<-40||dx>VW+40) continue;
-    var dy=262+(i%2)*14+Math.round(Math.sin(t*2+i*2)*2);
+    var dy=166+(i%2)*10+Math.round(Math.sin(t*2+i*2)*2); /* anatre sul fiume sopra il sentiero */
     R(ctx,dx-10,dy,22,7,i===0?"#f6eeda":"#8a6a4a");
     R(ctx,dx+8,dy-7,8,8,i===0?"#2e7d4f":"#6e543c");
     R(ctx,dx+15,dy-5,6,3,"#e0a32e");
@@ -2556,7 +2556,7 @@ function foregroundDepth(sceneId){
     capaci:[["memorial",232],["edicola",228],["signpost",234],["highway",234],["pigeons",236]],
     damelio:[["memorial",224]],
     cinisi:(game&&game.insideRadio)?[["peppino",228],["table",236]]:[["scooter",238],["flyer",300]],
-    brenta:[["sign1",238],["fence",222],["ducks",240],["bike",236],["sign2",238]]
+    brenta:[["fence",196],["ducks",182],["map",232],["bike",236],["sign1",238],["sign2",238]]
   }[sceneId]||[];
 }
 function drawForeground(ctx,cam,t,sceneId,onlyId){
@@ -2649,16 +2649,32 @@ function drawForeground(ctx,cam,t,sceneId,onlyId){
     ctx.restore();
     }
   }else if(sceneId==="brenta"){
-    if(item("sign1")) drawSignpost(ctx,440-cam,244,[["BRENTA",1,"#2e5a8a"],["CITTADELLA",-1,"#2e5a8a"]]);
+    /* oggetti veri sul sentiero lungo il fiume, profondita come edicola */
     if(item("fence")){
-      R(ctx,686-cam,180,5,34,"#5a3d26"); R(ctx,750-cam,180,5,34,"#5a3d26");
       ctx.fillStyle="#2e3442";
-      for(var gt=0;gt<12;gt++){ ctx.fillRect(990+gt*10-cam,196,3,22); }
-      R(ctx,988-cam,194,122,4,"#2e3442"); R(ctx,988-cam,214,122,4,"#2e3442");
+      for(var gt=0;gt<12;gt++){ ctx.fillRect(990+gt*10-cam,176,3,20); }
+      R(ctx,988-cam,174,122,4,"#2e3442"); R(ctx,988-cam,192,122,4,"#2e3442");
     }
     if(item("ducks")) drawDucks(ctx,cam,t);
-    if(item("bike")) drawBicycle(ctx,796-cam,232,"#1f7a72");
-    if(item("sign2")) drawSignpost(ctx,1286-cam,244,[["PADOVA",-1,"#2e5a8a"],["VENEZIA",1,"#2e5a8a"]]);
+    if(item("map")){
+      R(ctx,676-cam,126,88,76,"#5a3d26"); R(ctx,681-cam,131,78,66,"#f6eeda");
+      R(ctx,681-cam,131,78,12,"#1f7a72");
+      ctx.fillStyle="#fff"; ctx.font="bold 8px 'Courier New',monospace"; ctx.textAlign="center";
+      ctx.fillText("RIVIERA DEL BRENTA",720-cam,140); ctx.textAlign="left";
+      ctx.strokeStyle="#3a86b8"; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.moveTo(686-cam,184);
+      ctx.quadraticCurveTo(714-cam,154,752-cam,168); ctx.stroke();
+      ctx.strokeStyle="#26304a"; ctx.lineWidth=1.6; ctx.setLineDash([4,3]);
+      ctx.beginPath(); ctx.moveTo(694-cam,152); ctx.lineTo(714-cam,174);
+      ctx.lineTo(738-cam,154); ctx.lineTo(750-cam,180); ctx.stroke(); ctx.setLineDash([]);
+      [[694,152,"#c23b2e"],[714,174,"#e0a32e"],[738,154,"#1f7a72"],[750,180,"#2e5a8a"]].forEach(function(pin){
+        R(ctx,pin[0]-3-cam,pin[1]-3,7,7,pin[2]); R(ctx,pin[0]-1-cam,pin[1]-1,3,3,"#fff");
+      });
+      R(ctx,686-cam,202,5,30,"#5a3d26"); R(ctx,750-cam,202,5,30,"#5a3d26");
+    }
+    if(item("bike")) drawBicycle(ctx,796-cam,236,"#1f7a72");
+    if(item("sign1")) drawSignpost(ctx,440-cam,240,[["BRENTA",1,"#2e5a8a"],["CITTADELLA",-1,"#2e5a8a"]]);
+    if(item("sign2")) drawSignpost(ctx,1286-cam,240,[["PADOVA",-1,"#2e5a8a"],["VENEZIA",1,"#2e5a8a"]]);
   }
 }
 
@@ -2918,7 +2934,7 @@ var SCENES = {
       R(ctx,516-cam,44,4,90,"#6e7682");
       R(ctx,520-cam,46,12,26,"#2e7d4f"); R(ctx,532-cam,46,12,26,"#f6f6f6"); R(ctx,544-cam,46,12,26,"#c23b2e");
     }},
-  brenta:{ ground:"river", walk:[202,240], proofX:[440,720,1050], npcs:4,
+  brenta:{ ground:"brenta", walk:[206,240], proofX:[440,720,1050], npcs:4,
     draw:function(ctx,cam,t){
       drawSky(ctx,cam,t,["#6aa8c8","#97c8de","#c2e2ee","#f2e4c8"]);
       /* palazzi e negozi attaccati lungo la strada, villa a destra */
@@ -2951,30 +2967,13 @@ var SCENES = {
         for(var gt=0;gt<12;gt++){ ctx.fillRect(x+150+gt*10,196,3,22); }
         R(ctx,x+148,194,122,4,"#2e3442"); R(ctx,x+148,214,122,4,"#2e3442");
       })();
-      streetProps(ctx,cam,t,45);
-      /* cartello Brenta/Cittadella vicino al fiume, sul bordo del marciapiede */
-      drawSignpost(ctx,440-cam,244,[["BRENTA",1,"#2e5a8a"],["CITTADELLA",-1,"#2e5a8a"]]);
-      /* mappa in bacheca sul marciapiede: fiume, luoghi e collegamenti */
-      R(ctx,676-cam,104,88,76,"#5a3d26"); R(ctx,681-cam,109,78,66,"#f6eeda");
-      R(ctx,681-cam,109,78,12,"#1f7a72");
-      ctx.fillStyle="#fff"; ctx.font="bold 8px 'Courier New',monospace"; ctx.textAlign="center";
-      ctx.fillText("RIVIERA DEL BRENTA",720-cam,118); ctx.textAlign="left";
-      ctx.strokeStyle="#3a86b8"; ctx.lineWidth=4;
-      ctx.beginPath(); ctx.moveTo(686-cam,162);
-      ctx.quadraticCurveTo(714-cam,132,752-cam,146); ctx.stroke();
-      ctx.strokeStyle="#26304a"; ctx.lineWidth=1.6; ctx.setLineDash([4,3]);
-      ctx.beginPath(); ctx.moveTo(694-cam,130); ctx.lineTo(714-cam,152);
-      ctx.lineTo(738-cam,132); ctx.lineTo(750-cam,158); ctx.stroke(); ctx.setLineDash([]);
-      [[694,130,"#c23b2e"],[714,152,"#e0a32e"],[738,132,"#1f7a72"],[750,158,"#2e5a8a"]].forEach(function(pin){
-        R(ctx,pin[0]-3-cam,pin[1]-3,7,7,pin[2]); R(ctx,pin[0]-1-cam,pin[1]-1,3,3,"#fff");
-      });
-      R(ctx,686-cam,180,5,34,"#5a3d26"); R(ctx,750-cam,180,5,34,"#5a3d26");
-      bench(ctx,580-cam,214);
-      /* easter egg: anatre nel fiume, bicicletta appoggiata alla
-         bacheca, cartello Padova/Venezia in fondo alla strada */
-      drawDucks(ctx,cam,t);
-      drawBicycle(ctx,796-cam,232,"#1f7a72");
-      drawSignpost(ctx,1286-cam,244,[["PADOVA",-1,"#2e5a8a"],["VENEZIA",1,"#2e5a8a"]]);
+      /* alberi sulla sponda lontana, davanti a case e villa */
+      tree(ctx,92-cam,162,0.62,false); tree(ctx,356-cam,162,0.55,false);
+      tree(ctx,612-cam,162,0.62,false); tree(ctx,902-cam,162,0.55,false);
+      lamp(ctx,250-cam,232); lamp(ctx,570-cam,232); lamp(ctx,1180-cam,232);
+      bench(ctx,580-cam,228);
+      /* cartello, mappa, anatre, bici e cancello villa: oggetti veri
+         con profondita in drawForeground, sul sentiero lungo il fiume */
     }},
   pierobon:{ ground:"classroom", walk:[220,264], proofX:[], npcs:3,
     draw:function(ctx,cam,t){
@@ -3068,6 +3067,55 @@ function drawGround(ctx,cam,t,kind){
     ctx.moveTo(486-cam,240); ctx.lineTo(914-cam,240); ctx.lineTo(962-cam,282); ctx.lineTo(438-cam,282); ctx.closePath(); ctx.fill();
     ctx.strokeStyle="#e0a32e"; ctx.lineWidth=2; ctx.beginPath();
     ctx.moveTo(486-cam,240); ctx.lineTo(914-cam,240); ctx.lineTo(962-cam,282); ctx.lineTo(438-cam,282); ctx.closePath(); ctx.stroke();
+    return;
+  }
+  if(kind==="brenta"){
+    /* Brenta separato: sponda lontana, fiume sopra, sentiero, strada sotto */
+    R(ctx,0,146,VW,12,"#4c9142"); R(ctx,0,146,VW,4,"#6db35e");
+    ctx.fillStyle="#3e7d3a";
+    for(var gr=0;gr<VW;gr+=18) ctx.fillRect(gr-(cam%18),142+((gr*7)%5),3,8);
+    R(ctx,0,158,VW,34,"#3a86b8"); R(ctx,0,158,VW,5,"#6fb6d9"); R(ctx,0,187,VW,5,"#2e6b9a");
+    ctx.fillStyle="rgba(255,255,255,.78)";
+    for(var wi=0;wi<28;wi++){
+      var wx2=((wi*83+Math.floor(t*22))%(VW+60))-30;
+      ctx.fillRect(wx2,164+(wi%4)*7,17,2);
+    }
+    /* barchetta sul fiume, mai sulla strada */
+    var bx2=((t*24)%(WORLD+300))-150-cam;
+    if(bx2>-90&&bx2<VW+40){
+      R(ctx,bx2,178,52,8,"#8a5a34"); R(ctx,bx2+5,186,42,4,"#6e4a2e");
+      R(ctx,bx2+23,158,3,20,"#5a3d26"); R(ctx,bx2+27,160,17,14,"#f6eeda"); R(ctx,bx2+9,168,12,10,"#c94f6d");
+    }
+    /* ponte ad arco sul Brenta, verso la villa */
+    (function(){
+      var px=1138-cam;
+      if(px<-190||px>VW+30) return;
+      ctx.fillStyle="#b8a888"; ctx.beginPath();
+      ctx.moveTo(px,198); ctx.quadraticCurveTo(px+75,138,px+150,198);
+      ctx.lineTo(px+150,206); ctx.quadraticCurveTo(px+75,154,px,206); ctx.closePath(); ctx.fill();
+      ctx.fillStyle="#8a7a5e"; ctx.beginPath();
+      ctx.moveTo(px+34,198); ctx.quadraticCurveTo(px+75,160,px+116,198);
+      ctx.lineTo(px+104,198); ctx.quadraticCurveTo(px+75,172,px+46,198); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle="#6e5a42"; ctx.lineWidth=4; ctx.beginPath();
+      ctx.moveTo(px,194); ctx.quadraticCurveTo(px+75,136,px+150,194); ctx.stroke();
+      ctx.fillStyle="#6e5a42";
+      for(var bp=0;bp<=6;bp++){ var bxx=px+bp*25, byy=194-Math.sin(bp/6*Math.PI)*34; ctx.fillRect(bxx,byy-12,4,14); }
+    })();
+    /* sponda vicina con erba e canne, poi sentiero percorribile */
+    R(ctx,0,192,VW,14,"#5da34e"); R(ctx,0,192,VW,4,"#7cc464");
+    ctx.strokeStyle="#3e7d3a"; ctx.lineWidth=2;
+    for(var rd=0;rd<VW;rd+=26){ var rx=rd-(cam%26); ctx.beginPath(); ctx.moveTo(rx,204); ctx.lineTo(rx-3,190); ctx.moveTo(rx+5,204); ctx.lineTo(rx+8,192); ctx.stroke(); }
+    R(ctx,0,206,VW,36,"#d8c49a"); R(ctx,0,206,VW,4,"#c2a878");
+    ctx.fillStyle="rgba(90,61,38,.25)";
+    for(var py3=216;py3<242;py3+=12) ctx.fillRect(0,py3,VW,2);
+    for(var px3=0;px3<VW;px3+=44) ctx.fillRect(px3-(cam%44),206,2,36);
+    /* cordolo e strada asfaltata in basso: qui passano auto e autobus */
+    R(ctx,0,242,VW,7,"#8b93a3"); R(ctx,0,242,VW,2,"#c8cfd8");
+    R(ctx,0,249,VW,VH-249,"#3d4452"); R(ctx,0,249,VW,3,"#565f6e");
+    ctx.fillStyle="#e8e2d2";
+    for(var dx3=0;dx3<VW;dx3+=56) ctx.fillRect(dx3-(cam%56),272,30,4);
+    ctx.fillStyle="#f2c94c";
+    for(var rf3=0;rf3<VW;rf3+=56) ctx.fillRect(rf3-((cam+28)%56),270,4,3);
     return;
   }
   /* marciapiede a piastrelle */
@@ -3208,7 +3256,7 @@ function startScene(cfg){
     npcs.push({ x:196, min:196, max:196, dir:1, speed:0, phase:0, y:226, look:GUIDE_LOOK, standing:true });
   }
   var cars = [];
-  if(sc.ground==="street"||sc.ground==="highway"){
+  if(sc.ground==="street"||sc.ground==="highway"||sc.ground==="brenta"){
     var carCols=["#8a4a42","#4a6b7a","#d8d2c2","#5a7a5e","#b89a5e","#6b6a7a","#3a3f47"];
     for(var c=0;c<6;c++) cars.push({ x:c*290+120, lane:c%2, speed:(sc.ground==="highway"?210:135)+c*17,
       dir:c%2? -1:1, color:carCols[c%carCols.length] });
@@ -3311,7 +3359,8 @@ function startScene(cfg){
       var MEM={albero:[[720,800,212,222]],
                capaci:[[360,500,226,234],[852,940,220,230],[1004,1018,228,236],[1064,1078,228,236],[1144,1162,228,236]],
                damelio:[[694,846,216,226]],
-               cinisi:(game.insideRadio?[[553,727,224,236]]:[]) /* tavolo centro: impronta edicola */}[game.sceneId]||[];
+               cinisi:(game.insideRadio?[[553,727,224,236]]:[]), /* tavolo centro: impronta edicola */
+               brenta:[[432,448,230,240],[680,692,222,234],[744,756,222,234],[772,820,228,238],[1278,1294,230,240]]}[game.sceneId]||[];
       function hitsObj(x,y){ return MEM.some(function(z){ return x>z[0]&&x<z[1]&&y>z[2]&&y<z[3]; }); }
       if(hitsObj(prevX,prevY) || !hitsObj(nx,ny)){ game.x=nx; game.y=ny; }
       else if(!hitsObj(nx,prevY)){ game.x=nx; }
@@ -3348,7 +3397,7 @@ function startScene(cfg){
     foregroundDepth(game.sceneId).forEach(function(o){ actors.push({y:o[1],kind:"fg",id:o[0]}); });
     actors.sort(function(a,b){return a.y-b.y;});
     /* colonnine sul cordolo */
-    if((sc3.ground==="street"||sc3.ground==="highway")&&!game.insideRadio){
+    if((sc3.ground==="street"||sc3.ground==="highway"||sc3.ground==="brenta")&&!game.insideRadio){
       for(var bo=120;bo<WORLD;bo+=190){
         var bsx=bo-cam; if(bsx<-16||bsx>VW+16) continue;
         R(ctx2,bsx-3,222,7,20,"#2e3442"); R(ctx2,bsx-3,226,7,4,"#f2c94c"); R(ctx2,bsx-4,240,9,3,"#141a28");
