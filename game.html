@@ -1101,6 +1101,19 @@ html,body,*,*::before,*::after{
   #prove-tab{right:-18px;width:18px;height:60px;min-height:60px}
   #diary-tab{height:50px;min-height:50px}
 }
+
+/* ===== DIARIO GRANDE quasi a tutto schermo: foto e testo leggibili,
+   una pagina fissa, solo freccette, niente scroll ===== */
+#diary-overlay{padding:6px}
+.diary-book{width:min(980px,100%);height:calc(100vh - 12px);height:calc(100dvh - 12px);max-height:calc(100dvh - 12px);padding:12px 12px 10px 34px}
+.diary-page{flex:1;min-height:0;height:auto;overflow:hidden;overscroll-behavior:none;touch-action:none;padding:20px 26px 18px 44px;font-size:1.28rem;line-height:1.32}
+.diary-photo{height:min(34dvh,280px);margin:10px 0 6px}
+.diary-page h2{font-size:1.05rem}.diary-page h3{font-size:.78rem;margin:16px 0 8px}
+.diary-card canvas,.diary-card img{width:128px;height:128px}
+.diary-nav{gap:14px;margin-top:10px}.diary-nav button{min-height:52px;padding:10px 20px;font-size:1rem}
+.diary-page.compact{font-size:1.12rem;line-height:1.22}.diary-page.compact .diary-photo{height:min(24dvh,180px)}
+@media(max-width:640px){.diary-book{padding:8px 8px 8px 26px}.diary-page{padding:16px 16px 14px 34px;font-size:1.16rem}.diary-photo{height:min(30dvh,230px)}.diary-card canvas,.diary-card img{width:96px;height:96px}.diary-nav button{min-height:50px;padding:9px 14px}}
+@media(max-height:560px){.diary-page{height:auto;padding:12px 16px 10px 34px;font-size:1.08rem;line-height:1.2}.diary-photo{height:28dvh}.diary-nav button{min-height:44px}}
 </style>
 </head>
 <body>
@@ -1906,10 +1919,13 @@ function stopGame(){
 /* --- disegno pixel: tutto a rettangoli su canvas a bassa risoluzione --- */
 function hash(n){ var v=Math.sin(n*127.1)*43758.5453; return v-Math.floor(v); }
 function R(ctx,x,y,w,h,c){ ctx.fillStyle=c; ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); }
+function poly(ctx,pts,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(Math.round(pts[0][0]),Math.round(pts[0][1]));for(var i=1;i<pts.length;i++)ctx.lineTo(Math.round(pts[i][0]),Math.round(pts[i][1]));ctx.closePath();ctx.fill();}
+function groundShadow(ctx,x,y,w){ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(Math.round(x),Math.round(y),w,Math.max(3,w*0.10),0,0,Math.PI*2);ctx.fill();}
 function signText(ctx,x,y,text,bg,fg,size){
   ctx.font = "bold "+(size||9)+"px 'Courier New',monospace";
   var w = ctx.measureText(text).width + 12;
-  R(ctx,x-w/2-2,y-2,w+4,15,"#141a28");
+  poly(ctx,[[x-w/2+2,y+13],[x+w/2+6,y+13],[x+w/2+2,y+17],[x-w/2-2,y+17]],"rgba(0,0,0,.35)");
+  R(ctx,x-w/2-2,y-2,w+4,15,"#141a28"); R(ctx,x+w/2+2,y-1,4,14,"rgba(0,0,0,.38)");
   R(ctx,x-w/2,y,w,11,bg);
   ctx.fillStyle=fg; ctx.textAlign="center"; ctx.textBaseline="middle";
   ctx.fillText(text,x,y+6);
@@ -1923,10 +1939,12 @@ function drawSky(ctx,cam,t,palette){
   R(ctx,420,22,14,14,"#ffe89a");
   /* skyline lontana in parallasse: tetti, cupola e campanile */
   ctx.fillStyle="rgba(70,100,130,.45)";
-  for(var bx=0;bx<VW+60;bx+=34){
-    var wx2=bx+Math.floor(cam*0.18)%34, bh=26+Math.round(hash(Math.floor((bx+cam*0.18)/34))*44);
-    ctx.fillRect(bx-(Math.floor(cam*0.18)%34),170-bh,30,bh);
-    ctx.fillRect(bx-(Math.floor(cam*0.18)%34)+4,166-bh,22,5);
+  var skyOff=Math.floor(cam*0.18), skyStart=Math.floor(skyOff/34)-1;
+  for(var bi=skyStart;bi<skyStart+Math.ceil(VW/34)+3;bi++){
+    var bx=bi*34-skyOff, bh=26+Math.round(hash(bi*3.7)*44);
+    ctx.fillRect(bx,170-bh,30,bh); ctx.fillRect(bx+4,166-bh,22,5);
+    ctx.fillStyle="rgba(40,65,90,.35)"; ctx.fillRect(bx+24,170-bh,6,bh);
+    ctx.fillStyle="rgba(70,100,130,.45)";
   }
   var domeX=((300-cam*0.18)%(VW+220)+(VW+220))%(VW+220)-110;
   ctx.fillStyle="rgba(60,90,120,.55)";
@@ -1959,8 +1977,25 @@ function drawFarHills(ctx,cam,color){
 var camSeedOffset=0;
 function building(ctx,x,w,h,cWall,cDark,opts){
   opts=opts||{};
-  var top=170-h;
+  var top=170-h, depth=opts.depth===undefined?14:opts.depth;
+  var seedBase=(opts.worldX===undefined?Math.round(x+camSeedOffset):opts.worldX);
+  /* Case 3D come Albero: fianco destro in ombra, tetto in prospettiva
+     e ombra a terra. Il fianco si vede nei varchi/tra altezze diverse;
+     nelle file attaccate il palazzo successivo lo copre naturalmente. */
+  groundShadow(ctx,x+w/2+depth/2,172,w/2+depth);
+  if(depth>0){
+    poly(ctx,[[x+w,top],[x+w+depth,top-9],[x+w+depth,161],[x+w,170]],"rgba(0,0,0,.30)");
+    poly(ctx,[[x+w,top],[x+w+depth,top-9],[x+w+depth,161],[x+w,170]],cDark);
+    poly(ctx,[[x+w,top],[x+w+depth,top-9],[x+w+depth,161],[x+w,170]],"rgba(0,0,0,.34)");
+    for(var sy=top+18;sy<158;sy+=24) poly(ctx,[[x+w+2,sy],[x+w+depth-2,sy-7],[x+w+depth-2,sy-3],[x+w+2,sy+4]],"rgba(46,74,99,.72)");
+    poly(ctx,[[x-3,top-3],[x+depth,top-12],[x+w+depth,top-12],[x+w+3,top-3]],opts.roof||cDark);
+    poly(ctx,[[x-3,top-3],[x+depth,top-12],[x+w+depth,top-12],[x+w+3,top-3]],"rgba(255,255,255,.14)");
+    ctx.strokeStyle="rgba(0,0,0,.20)";ctx.lineWidth=1;
+    for(var rx=8;rx<w;rx+=14){ctx.beginPath();ctx.moveTo(x+rx,top-3);ctx.lineTo(x+rx+depth,top-12);ctx.stroke();}
+  }
   R(ctx,x,top,w,h,cWall);
+  R(ctx,x,top,Math.min(26,w/5),h,"rgba(255,255,255,.10)"); /* luce facciata */
+  R(ctx,x+w-Math.min(30,w/4),top,Math.min(30,w/4),h,"rgba(0,0,0,.10)"); /* ombra verso fianco */
   R(ctx,x,top,w,6,cDark);                       /* cornicione */
   R(ctx,x,top+6,w,2,"rgba(0,0,0,.20)");
   R(ctx,x+w-5,top,5,h,"rgba(0,0,0,.17)");       /* giunto col palazzo accanto, in ombra */
@@ -1972,12 +2007,12 @@ function building(ctx,x,w,h,cWall,cDark,opts){
   for(var by=top+13,row=0;by<164;by+=8,row++)
     for(var bx=x+6+(row%2)*9;bx<x+w-8;bx+=18) ctx.fillRect(bx,by,1,7);
   for(var sp=0;sp<w/2.4;sp++){
-    var sx=x+3+hash(x*3+sp*7)*(w-10), sy=top+8+hash(x+sp*13)*(h-22);
-    ctx.fillStyle=hash(sp+x)>0.5?"rgba(0,0,0,.10)":"rgba(255,255,255,.13)";
+    var sx=x+3+hash(seedBase*3+sp*7)*(w-10), sy=top+8+hash(seedBase+sp*13)*(h-22);
+    ctx.fillStyle=hash(sp+seedBase)>0.5?"rgba(0,0,0,.10)":"rgba(255,255,255,.13)";
     ctx.fillRect(Math.round(sx),Math.round(sy),3,2);
   }
   ctx.fillStyle="rgba(0,0,0,.17)";
-  for(var cr=0;cr<3;cr++){ var cx2=x+8+hash(x+cr*31)*(w-16);
+  for(var cr=0;cr<3;cr++){ var cx2=x+8+hash(seedBase+cr*31)*(w-16);
     for(var cs=0;cs<5;cs++) ctx.fillRect(Math.round(cx2+((cs%2)?2:-1)),top+18+cr*30+cs*4,2,4); }
   /* fasce marcapiano tra un piano e l'altro */
   ctx.fillStyle="rgba(0,0,0,.13)";
@@ -1989,7 +2024,7 @@ function building(ctx,x,w,h,cWall,cDark,opts){
   R(ctx,x-2,top-4,w+4,5,cDark);
   ctx.fillStyle="rgba(0,0,0,.22)";
   for(var tl=0;tl<w;tl+=9) ctx.fillRect(x+tl,top-4,2,5);
-  var seed=Math.abs(Math.round(x+camSeedOffset));
+  var seed=Math.abs(Math.round(seedBase));
   if(hash(seed)>0.35){ var chx=x+14+hash(seed+2)*(w-40);
     R(ctx,chx,top-16,11,13,"#a86a4e"); R(ctx,chx-2,top-19,15,4,"#8a5238"); }
   if(hash(seed+5)>0.3){ var anx=x+20+hash(seed+7)*(w-44);
@@ -2013,7 +2048,8 @@ function building(ctx,x,w,h,cWall,cDark,opts){
     if(wy+26>groundY) continue;
     if(opts.doorAt!==undefined && r2===rows-1 && c2===opts.doorAt) continue;
     var wseed=seed+r2*17+c2*29, wkind=hash(wseed);
-    R(ctx,wx-3,wy-3,19,26,"#e8e2d2");                 /* cornice */
+    R(ctx,wx-1,wy-1,19,26,"rgba(0,0,0,.28)"); poly(ctx,[[wx+16,wy-3],[wx+20,wy-6],[wx+20,wy+20],[wx+16,wy+23]],"rgba(0,0,0,.24)");
+    R(ctx,wx-3,wy-3,19,26,"#e8e2d2");                 /* cornice rientrata 3D */
     R(ctx,wx-3,wy-5,19,3,"#d8cdb2");                  /* architrave */
     R(ctx,wx,wy,13,20,wkind>0.82?"#f2c96b":"#2e4a63");/* vetro, qualcuno acceso */
     if(wkind<0.34){                                   /* tapparella a meta' */
@@ -2061,7 +2097,7 @@ function building(ctx,x,w,h,cWall,cDark,opts){
   if(opts.shop){
     /* negozio: insegna, vetrine grandi, porta, tenda a strisce, merce in vetrina */
     var sh=opts.shop;
-    R(ctx,x+5,119,w-10,17,"#141a28");
+    poly(ctx,[[x+8,136],[x+w-2,136],[x+w-8,141],[x+5,141]],"rgba(0,0,0,.32)"); R(ctx,x+5,119,w-10,17,"#141a28"); R(ctx,x+w-5,120,4,16,"rgba(0,0,0,.35)");
     R(ctx,x+7,121,w-14,13,sh.bg);
     ctx.fillStyle=sh.fg; ctx.font="bold 11px 'Courier New',monospace"; ctx.textAlign="center";
     ctx.fillText(sh.name,x+w/2,131); ctx.textAlign="left";
@@ -2070,7 +2106,8 @@ function building(ctx,x,w,h,cWall,cDark,opts){
       R(ctx,x+8+aw,137,12,6,(Math.floor(aw/12)%2)?sh.bg:"#f6eeda");
       R(ctx,x+8+aw,143,12,3,(Math.floor(aw/12)%2)?sh.bg:"#e8dcc0");
     }
-    /* vetrine con riflessi e scaffali */
+    poly(ctx,[[x+8,146],[x+w-8,146],[x+w-14,151],[x+14,151]],"rgba(0,0,0,.28)"); /* sotto-tenda in prospettiva */
+    /* vetrine rientrate con riflessi e scaffali */
     var doorW=30, glassX=x+10, glassW=w-doorW-26;
     R(ctx,glassX-2,146,glassW+4,24,"#2e3442");
     R(ctx,glassX,148,glassW,20,"#7fb6d4");
@@ -2104,7 +2141,7 @@ function building(ctx,x,w,h,cWall,cDark,opts){
   }else if(opts.doorAt!==undefined){
     /* portone moderno alto, citofono, numero civico, gradino */
     var dx=x+11+opts.doorAt*((w-22)/cols)-4;
-    R(ctx,dx-3,120,30,50,"#e8e2d2"); R(ctx,dx,123,24,47,opts.door||"#5a3d26");
+    poly(ctx,[[dx+27,120],[dx+33,116],[dx+33,166],[dx+27,170]],"rgba(0,0,0,.30)"); R(ctx,dx-3,120,30,50,"#e8e2d2"); R(ctx,dx,123,24,47,opts.door||"#5a3d26"); R(ctx,dx,123,4,47,"rgba(255,255,255,.16)"); R(ctx,dx+20,123,4,47,"rgba(0,0,0,.28)");
     R(ctx,dx+3,127,7,15,"#2e4a63"); R(ctx,dx+14,127,7,15,"#2e4a63");
     R(ctx,dx+4,128,3,6,"#9fd0e4"); R(ctx,dx+15,128,3,6,"#9fd0e4");
     R(ctx,dx+11,146,2,9,"#e0a32e");
@@ -2132,12 +2169,13 @@ function building(ctx,x,w,h,cWall,cDark,opts){
    ogni segmento comincia dove finisce il precedente, niente vuoti tra uno e l'altro */
 function streetRow(ctx,cam,segments){
   segments.forEach(function(sg){
-    building(ctx,sg[0]-cam,sg[1],sg[2],sg[3],sg[4],sg[5]||{});
+    var o=Object.assign({},sg[5]||{}); o.worldX=sg[0];
+    building(ctx,sg[0]-cam,sg[1],sg[2],sg[3],sg[4],o);
   });
 }
 /* arredo urbano sul marciapiede largo: lampioni, cestini, fioriere, cassette,
    cassetta postale, edicola, cartelli stradali, idrante, rastrelliera */
-function streetProps(ctx,cam,t,off,skipEdicola){
+function streetProps(ctx,cam,t,off,skipEdicola){ /* ombre e volumi 3D arredo */
   off=off||0;
   for(var i=0;i<5;i++){
     var lx=300+off+i*320;
@@ -2148,12 +2186,12 @@ function streetProps(ctx,cam,t,off,skipEdicola){
     if(sx<-50||sx>VW+50) continue;
     var kind=j%3;
     if(kind===0){ /* cestino */
-      R(ctx,sx,196,15,20,"#2e6b4f"); R(ctx,sx-2,193,19,5,"#244a38");
+      groundShadow(ctx,sx+8,218,13); R(ctx,sx,196,15,20,"#2e6b4f"); R(ctx,sx+11,196,4,20,"rgba(0,0,0,.28)"); R(ctx,sx-2,193,19,5,"#244a38");
       ctx.fillStyle="rgba(0,0,0,.3)";
       for(var sl2=0;sl2<4;sl2++) ctx.fillRect(sx+2+sl2*4,199,2,14);
       R(ctx,sx+3,190,8,4,"#f6eeda");
     }else if(kind===1){ /* fioriera */
-      R(ctx,sx-4,206,38,12,"#8a5a34"); R(ctx,sx-4,206,38,3,"#a8703e");
+      groundShadow(ctx,sx+15,220,24); R(ctx,sx-4,206,38,12,"#8a5a34"); poly(ctx,[[sx+34,206],[sx+40,202],[sx+40,214],[sx+34,218]],"#6e4526"); R(ctx,sx-4,206,38,3,"#a8703e");
       flowers(ctx,sx-2,208,34);
     }else{ /* cassette impilate */
       R(ctx,sx,204,20,14,"#b98a58"); R(ctx,sx+3,192,18,13,"#c99a5e");
@@ -2164,7 +2202,7 @@ function streetProps(ctx,cam,t,off,skipEdicola){
   /* cassetta postale rossa e idrante */
   var mx=520+off-cam;
   if(mx>-40&&mx<VW+40){
-    R(ctx,mx,190,18,28,"#c23b2e"); R(ctx,mx-2,186,22,7,"#a82e24");
+    groundShadow(ctx,mx+10,226,15); R(ctx,mx,190,18,28,"#c23b2e"); R(ctx,mx+14,190,4,28,"rgba(0,0,0,.28)"); R(ctx,mx-2,186,22,7,"#a82e24");
     R(ctx,mx+3,196,12,3,"#141a28"); R(ctx,mx+3,204,12,8,"#f6eeda");
     ctx.fillStyle="#c23b2e"; ctx.font="bold 6px 'Courier New',monospace"; ctx.fillText("POSTE",mx+4,210);
     R(ctx,mx+2,218,4,6,"#2e3442"); R(ctx,mx+12,218,4,6,"#2e3442");
@@ -2177,7 +2215,7 @@ function streetProps(ctx,cam,t,off,skipEdicola){
   /* edicola con giornali esposti */
   var nx=830+off-cam;
   if(!skipEdicola&&nx>-90&&nx<VW+90){
-    R(ctx,nx,168,64,6,"#2e3442"); R(ctx,nx+4,174,56,34,"#5a6b8a");
+    groundShadow(ctx,nx+36,224,42); poly(ctx,[[nx,168],[nx+12,158],[nx+76,158],[nx+64,168]],"#46536a"); poly(ctx,[[nx+64,168],[nx+76,158],[nx+76,202],[nx+64,212]],"#39465c"); R(ctx,nx,168,64,6,"#2e3442"); R(ctx,nx+4,174,56,34,"#5a6b8a"); R(ctx,nx+52,174,8,34,"rgba(0,0,0,.24)");
     signText(ctx,nx+32,160,"EDICOLA","#f6eeda","#1a2030",9);
     for(var pp=0;pp<4;pp++){
       R(ctx,nx+7+pp*14,180,11,14,"#f6eeda");
@@ -2244,7 +2282,7 @@ function flowers(ctx,x,baseY,w){
 }
 function stele(ctx,x,baseY,label){
   /* memoriale con fiori, come prima */
-  R(ctx,x-16,baseY-4,34,4,"#6e7682");
+  groundShadow(ctx,x+4,baseY+2,30); poly(ctx,[[x+13,baseY-52],[x+22,baseY-58],[x+22,baseY-10],[x+13,baseY-4]],"#7d848e"); poly(ctx,[[x-11,baseY-52],[x-2,baseY-58],[x+22,baseY-58],[x+13,baseY-52]],"#c8cfd8"); R(ctx,x-16,baseY-4,34,4,"#6e7682");
   R(ctx,x-11,baseY-52,24,48,"#aeb6c0"); R(ctx,x-11,baseY-52,24,5,"#c8cfd8");
   R(ctx,x+8,baseY-52,5,48,"#8b93a3");
   ctx.fillStyle="#4a5262";
@@ -2281,7 +2319,7 @@ function modernCar(ctx,x,y,color,dir,s){
   R(ctx,-33,-16,66,13,color); R(ctx,-35,-11,70,9,color);  /* carrozzeria */
   R(ctx,-35,-11,70,3,"rgba(255,255,255,.28)");
   R(ctx,-33,-5,66,3,"rgba(0,0,0,.28)");
-  R(ctx,-20,-27,38,12,color);                             /* abitacolo */
+  poly(ctx,[[-20,-27],[-14,-32],[24,-32],[18,-27]],"rgba(0,0,0,.24)"); R(ctx,-20,-27,38,12,color); R(ctx,14,-27,4,12,"rgba(0,0,0,.24)"); /* tetto/fianco 3D */
   R(ctx,-20,-27,38,3,"rgba(255,255,255,.30)");
   R(ctx,-17,-25,15,9,"#22364a"); R(ctx,1,-25,14,9,"#22364a");
   R(ctx,-15,-24,6,5,"#9fd0e4"); R(ctx,3,-24,5,5,"#9fd0e4");
@@ -2313,7 +2351,7 @@ function modernCar(ctx,x,y,color,dir,s){
 function schoolBus(ctx,x,y){
   /* pullman della gita, moderno e grande, parcheggiato a sinistra */
   ctx.save(); ctx.translate(x,y); ctx.scale(1.18,1.18); ctx.translate(-x,-y);
-  R(ctx,x,y-52,132,44,"#e8a13a"); R(ctx,x,y-52,132,6,"#f2b95c");
+  groundShadow(ctx,x+68,y+10,76); poly(ctx,[[x,y-52],[x+12,y-60],[x+144,y-60],[x+132,y-52]],"#c97f22"); poly(ctx,[[x+132,y-52],[x+144,y-60],[x+144,y-16],[x+132,y-8]],"#a86618"); R(ctx,x,y-52,132,44,"#e8a13a"); R(ctx,x,y-52,132,6,"#f2b95c"); R(ctx,x+122,y-52,10,44,"rgba(0,0,0,.16)");
   R(ctx,x,y-16,132,8,"#c97f22");
   R(ctx,x+104,y-46,24,20,"#22364a"); R(ctx,x+108,y-44,9,8,"#9fd0e4");
   for(var i=0;i<5;i++){ R(ctx,x+8+i*19,y-46,15,16,"#22364a"); R(ctx,x+10+i*19,y-44,6,6,"#9fd0e4"); }
@@ -2331,7 +2369,7 @@ function schoolBus(ctx,x,y){
   R(ctx,x-2,y+6,138,4,"rgba(0,0,0,.25)");
   ctx.restore();
 }
-function scooter(ctx,x,y,color){
+function scooter(ctx,x,y,color){ groundShadow(ctx,x+2,y+5,22);
   R(ctx,x-14,y-12,26,7,color); R(ctx,x+8,y-22,5,13,color);
   R(ctx,x-6,y-17,13,5,"#2e3442"); R(ctx,x+11,y-26,4,5,"#cfd4d8");
   [[x-11],[x+13]].forEach(function(wx){ R(ctx,wx[0]-5,y-6,10,10,"#14161c"); R(ctx,wx[0]-2,y-3,4,4,"#cfd4d8"); });
@@ -2806,12 +2844,12 @@ function drawPigeons(ctx,homeX,cam,groundY,t){
     f.mode="ground"; f.x=f.to; f.cool=t+2;  /* posati: breve pausa prima di rivolare */
   }
 }
-function drawSignpost(ctx,x,baseY,signs){
+function drawSignpost(ctx,x,baseY,signs){ groundShadow(ctx,x,baseY+2,14);
   R(ctx,x-2,baseY-74,5,74,"#6e7682"); R(ctx,x-6,baseY-3,13,4,"#4a5262");
   signs.forEach(function(sg,i){
     var y=baseY-72+i*19, w=sg[0].length*7+16, dir=sg[1]||1;
     var sx=dir>0? x+2 : x-w-2;
-    R(ctx,sx-2,y-2,w+4,16,"#141a28"); R(ctx,sx,y,w,12,sg[2]||"#2e5a8a");
+    poly(ctx,[[sx,y+12],[sx+w,y+12],[sx+w+4,y+15],[sx+4,y+15]],"rgba(0,0,0,.30)"); R(ctx,sx-2,y-2,w+4,16,"#141a28"); R(ctx,sx,y,w,12,sg[2]||"#2e5a8a"); R(ctx,sx+w-3,y,3,12,"rgba(0,0,0,.25)");
     ctx.fillStyle="#fff"; ctx.font="bold 9px 'Courier New',monospace"; ctx.textAlign="center";
     ctx.fillText(sg[0]+(dir>0?" →":""),sx+w/2-(dir>0?2:0),y+9); ctx.textAlign="left";
     if(dir<0){ ctx.fillStyle="#fff"; ctx.font="bold 9px 'Courier New',monospace";
@@ -2851,7 +2889,7 @@ function drawDucks(ctx,cam,t){
     ctx.fillRect(dx-24,dy+6,16,2); ctx.fillRect(dx-34,dy+9,12,2);
   }
 }
-function drawBicycle(ctx,x,y,color){
+function drawBicycle(ctx,x,y,color){ groundShadow(ctx,x,y+2,30);
   ctx.strokeStyle="#2e3442"; ctx.lineWidth=2.4;
   ctx.beginPath(); ctx.arc(x-16,y-10,10,0,Math.PI*2); ctx.arc(x+16,y-10,10,0,Math.PI*2); ctx.stroke();
   ctx.strokeStyle=color||"#c23b2e"; ctx.lineWidth=3;
@@ -2962,7 +3000,7 @@ function foregroundDepth(sceneId){
   if(sceneId==="cinisi") return (game&&game.insideRadio)?FOREGROUND_DEPTH.cinisiIn:FOREGROUND_DEPTH.cinisiOut;
   return FOREGROUND_DEPTH[sceneId]||FOREGROUND_DEPTH.cinisiOut;
 }
-function drawForeground(ctx,cam,t,sceneId,onlyId){
+function drawForeground(ctx,cam,t,sceneId,onlyId){ /* oggetti 3D con profondita: edicola cartelli memoriali Radio Aula classe Brenta */
   function item(id){ return !onlyId || onlyId===id; }
   if(sceneId==="albero"){
     if(item("tree")){
@@ -3254,6 +3292,7 @@ function drawRadioInterior(ctx,cam,t){
   ctx.fillStyle="rgba(90,61,38,.30)";
   for(var fy=232;fy<VH;fy+=18) ctx.fillRect(360-cam,fy,560,2);
   for(var fx=360;fx<=920;fx+=42) ctx.fillRect(fx-cam,214,2,VH-214);
+  poly(ctx,[[360-cam,16],[410-cam,52],[410-cam,214],[360-cam,262]],"rgba(122,82,48,.20)"); poly(ctx,[[920-cam,16],[870-cam,52],[870-cam,214],[920-cam,262]],"rgba(122,82,48,.26)"); poly(ctx,[[360-cam,16],[920-cam,16],[870-cam,52],[410-cam,52]],"rgba(90,61,38,.22)"); /* pareti/soffitto Radio in prospettiva */
   R(ctx,356-cam,16,6,246,"#8a6a4a"); R(ctx,918-cam,16,6,246,"#8a6a4a"); /* pareti visibili: protagonista sempre dentro, mai dietro */
   R(ctx,392-cam,158,40,56,"#e8e2d2"); R(ctx,396-cam,162,32,52,"#5a3d26");
   R(ctx,400-cam,166,10,20,"#f2c96b"); R(ctx,413-cam,166,10,20,"#d8a24a");
@@ -3415,7 +3454,7 @@ var SCENES = {
   aula:{ ground:"interior", walk:[222,262], proofX:[450,670,1100], npcs:3,
     draw:function(ctx,cam,t){
       /* parete in cemento dell'aula bunker */
-      R(ctx,0,0,VW,196,"#9aa0a8"); R(ctx,0,0,VW,26,"#7d848e");
+      R(ctx,0,0,VW,196,"#9aa0a8"); R(ctx,0,0,VW,26,"#7d848e"); poly(ctx,[[0,26],[54,58],[54,196],[0,196]],"rgba(38,44,58,.20)"); poly(ctx,[[VW,26],[VW-54,58],[VW-54,196],[VW,196]],"rgba(38,44,58,.26)"); poly(ctx,[[0,26],[VW,26],[VW-54,58],[54,58]],"rgba(38,44,58,.16)");
       ctx.fillStyle="rgba(0,0,0,.10)";
       for(var yy=34;yy<196;yy+=22) ctx.fillRect(0,yy,VW,2);
       for(var xx=0;xx<VW;xx+=64) ctx.fillRect(xx-((cam)%64),26,2,170);
@@ -3528,7 +3567,7 @@ var SCENES = {
       /* villa veneta lungo la strada, con portico e cancello */
       (function(){
         var x=840-cam;
-        R(ctx,x,34,460,136,"#f6ecd2");
+        groundShadow(ctx,x+238,174,248); poly(ctx,[[x+460,34],[x+486,20],[x+486,156],[x+460,170]],"#d8c8a2"); poly(ctx,[[x-4,28],[x+22,14],[x+486,14],[x+464,28]],"#8a3d2c"); R(ctx,x,34,460,136,"#f6ecd2"); R(ctx,x+430,34,30,136,"rgba(0,0,0,.10)");
         R(ctx,x,34,460,6,"#d8c8a2");
         R(ctx,x+120,12,220,26,"#fbf4e2"); R(ctx,x+108,4,244,10,"#a84a34");
         R(ctx,x-4,28,468,10,"#a84a34");
@@ -3559,7 +3598,7 @@ var SCENES = {
   pierobon:{ ground:"classroom", walk:[220,264], proofX:[], npcs:3,
     draw:function(ctx,cam,t){
       /* aula della Pierobon: parete, finestre, lavagna, banchi */
-      R(ctx,0,0,VW,198,"#e8dcc0"); R(ctx,0,0,VW,20,"#d8c8a2");
+      R(ctx,0,0,VW,198,"#e8dcc0"); R(ctx,0,0,VW,20,"#d8c8a2"); poly(ctx,[[0,20],[52,52],[52,198],[0,198]],"rgba(122,82,48,.16)"); poly(ctx,[[VW,20],[VW-52,52],[VW-52,198],[VW,198]],"rgba(122,82,48,.22)"); poly(ctx,[[0,20],[VW,20],[VW-52,52],[52,52]],"rgba(122,82,48,.14)");
       ctx.fillStyle="rgba(0,0,0,.06)";
       for(var yy=28;yy<198;yy+=24) ctx.fillRect(0,yy,VW,2);
       /* finestre con luce e tende */
