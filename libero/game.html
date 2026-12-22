@@ -3082,8 +3082,8 @@ function startScene(cfg){
   }
   var cars = [];
   if(sc.ground==="street"||sc.ground==="highway"){
-    var carCols=["#c23b2e","#2e6b8a","#e8e2d2","#3e7d3a","#e0a32e","#6b5a8a","#22262f"];
-    for(var c=0;c<6;c++) cars.push({ x:c*290+120, lane:c%2, speed:(sc.ground==="highway"?190:110)+c*17,
+    var carCols=["#8a4a42","#4a6b7a","#d8d2c2","#5a7a5e","#b89a5e","#6b6a7a","#3a3f47"];
+    for(var c=0;c<3;c++) cars.push({ x:c*520+160, lane:c%2, speed:(sc.ground==="highway"?82:54)+c*8,
       dir:c%2? -1:1, color:carCols[c%carCols.length] });
   }
   game = {
@@ -3194,6 +3194,8 @@ function startScene(cfg){
     drawGround(ctx2,cam,t,sc3.ground);
     /* nessun cerchio sulla strada: indica la strada solo la freccetta dorata */
     drawForeground(ctx2,cam,t,game.sceneId);
+    /* auto lente dietro i personaggi: non coprono mai il protagonista */
+    game.cars.forEach(function(car){ var y=car.lane?297:270, s=car.lane?1.5:1.08; modernCar(ctx2,car.x-cam,y,car.color,car.dir,s); });
     /* personaggi e prove ordinati per profondità */
     var actors=[];
     game.npcs.forEach(function(n){ actors.push({y:n.y,kind:"npc",n:n}); });
@@ -3221,11 +3223,6 @@ function startScene(cfg){
     });
     /* autobus in primo piano: copre chi ci passa dietro */
     if(sc3.ground!=="interior" && sc3.ground!=="classroom") schoolBus(ctx2,26-cam,248);
-    /* auto moderne sulla strada, davanti a tutto */
-    game.cars.forEach(function(car){
-      var y=car.lane? 297:270, s=car.lane?1.5:1.08;
-      modernCar(ctx2,car.x-cam,y,car.color,car.dir,s);
-    });
     drawObjectiveArrow(ctx2,cam,t,sc3);
     if(game.dlgShift>0.5) ctx2.restore();
   }
