@@ -2907,13 +2907,75 @@ function courtDesk(ctx,x,y,w,depth,frontH){
   R(ctx,x+w+depth-10,y+11+frontH,7,26,"#3d2817");
 }
 
+/* Gabbie/prigioni dell'Aula bunker in 3D: parete di fondo rientrata,
+   fianchi e pavimento in prospettiva, panche a gradoni, persone sedute
+   proporzionate al protagonista e sbarre spesse in primo piano. */
+function drawCourtCage(ctx,cam,t,gx,gw,seed){
+  var x=gx-cam, top=58, base=220, inset=20;
+  ctx.fillStyle="rgba(0,0,0,.32)"; ctx.beginPath();
+  ctx.ellipse(x+gw/2,base+4,gw/2+14,8,0,0,Math.PI*2); ctx.fill(); /* ombra a terra */
+  /* fondo rientrato e fianchi in prospettiva: la gabbia ha profondita' */
+  R(ctx,x+inset,top+10,gw-inset*2,132,"#aeb6c0");
+  R(ctx,x+inset,top+10,gw-inset*2,16,"#8b93a3");
+  ctx.fillStyle="rgba(0,0,0,.10)";
+  for(var py=top+34;py<top+140;py+=22) ctx.fillRect(x+inset,py,gw-inset*2,2);
+  courtPoly(ctx,[[x,top],[x+inset,top+10],[x+inset,base-22],[x,base]],"#7d848e");
+  courtPoly(ctx,[[x+gw,top],[x+gw-inset,top+10],[x+gw-inset,base-22],[x+gw,base]],"#59616d");
+  courtPoly(ctx,[[x,top],[x+gw,top],[x+gw-inset,top+10],[x+inset,top+10]],"#4a5262");
+  courtPoly(ctx,[[x,base],[x+gw,base],[x+gw-inset,base-22],[x+inset,base-22]],"#6e7682");
+  ctx.strokeStyle="rgba(20,26,40,.35)"; ctx.lineWidth=2;
+  for(var fx=1;fx<8;fx++){ ctx.beginPath();
+    ctx.moveTo(x+fx*gw/8,base); ctx.lineTo(x+inset+fx*(gw-inset*2)/8,base-22); ctx.stroke(); }
+  /* gradoni/panche in prospettiva dentro la gabbia */
+  courtPoly(ctx,[[x+24,176],[x+gw-24,176],[x+gw-14,190],[x+14,190]],"#7a5230");
+  R(ctx,x+14,190,gw-28,7,"#5a3d26");
+  courtPoly(ctx,[[x+30,146],[x+gw-30,146],[x+gw-22,158],[x+22,158]],"#8a5f3a");
+  R(ctx,x+22,158,gw-44,6,"#5a3d26");
+  var skins=["#f2c49b","#e8b088","#c98a5e","#f6d2ae"];
+  var suits=["#2b3442","#4a3a5e","#5a3d26","#244a5e","#33333c","#6b3a3a"];
+  var hairs=["#2e2620","#14161c","#6e4a26","#8a8f99"];
+  function row(feetY,scale,spacing,count,off){
+    for(var p=0;p<count;p++){
+      var look={skin:skins[(p+seed)%4],hair:hairs[(p*2+seed)%4],
+        suit:suits[(p+seed+(feetY>180?2:0))%6],pants:"#22262f",
+        tie:p%3===0?"#8a2e35":null,beard:p%4===2,mustache:p%5===3,
+        glasses:p%6===4,ponytail:p%7===5};
+      seatedCourtPerson(ctx,x+off+p*spacing,feetY,scale,look,
+        Math.round(Math.sin(t*1.6+p*1.3+seed)*1.1));
+    }
+  }
+  var backCount=Math.max(3,Math.floor((gw-90)/46));
+  var frontCount=Math.max(3,Math.floor((gw-80)/50));
+  row(164,0.50,46,backCount,52);          /* fila dietro, piu' piccola */
+  row(198,0.57,50,frontCount,48);         /* fila davanti, proporzionata */
+  /* sbarre laterali in prospettiva */
+  ctx.strokeStyle="#22262f"; ctx.lineWidth=4;
+  for(var sb=1;sb<4;sb++){ ctx.beginPath();
+    ctx.moveTo(x+sb*inset/4,top+sb*3); ctx.lineTo(x+sb*inset/4,base-sb*6); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x+gw-sb*inset/4,top+sb*3); ctx.lineTo(x+gw-sb*inset/4,base-sb*6); ctx.stroke(); }
+  /* sbarre frontali spesse DAVANTI alle persone, con riflesso */
+  for(var bx=8;bx<gw-4;bx+=16){
+    R(ctx,x+bx,top+4,5,base-top-4,"#22262f");
+    R(ctx,x+bx+1,top+4,1,base-top-4,"rgba(255,255,255,.28)");
+  }
+  R(ctx,x,top,gw,8,"#22262f"); R(ctx,x,top+48,gw,6,"#22262f");
+  R(ctx,x,top+98,gw,6,"#22262f"); R(ctx,x,base-6,gw,8,"#22262f");
+  R(ctx,x,top,8,base-top,"#22262f"); R(ctx,x+gw-8,top,8,base-top,"#22262f");
+  R(ctx,x,top,gw,2,"rgba(255,255,255,.22)");
+  /* porta della gabbia con serratura dorata */
+  ctx.strokeStyle="#14161c"; ctx.lineWidth=4;
+  ctx.strokeRect(x+gw-58,top+16,46,base-top-24);
+  R(ctx,x+gw-20,top+78,10,14,"#e0a32e"); R(ctx,x+gw-17,top+82,4,5,"#141a28");
+}
+
 function foregroundDepth(sceneId){
   return {
     albero:[["tree",228],["pigeons",236],["shopkeeper",216]],
     capaci:[["memorial",232],["edicola",228],["signpost",234],["highway",234],["pigeons",236]],
     damelio:[["memorial",224],["edicola",228],["signpost",234]],
     cinisi:(game&&game.insideRadio)?[["peppino",228],["table",236]]:[["scooter",238],["flyer",300]],
-    aula:[["judges",214],["publicBack",216],["lawyers",228],["publicFront",238],["evidence",240]],
+    aula:[["cageLeft",220],["cageRight",220],["judges",214],["publicBack",216],["lawyers",228],["publicFront",238],["evidence",240]],
     brenta:[["fence",196],["ducks",182],["map",232],["bike",236],["sign1",238],["sign2",238],["villaGate",238]]
   }[sceneId]||[];
 }
@@ -3060,13 +3122,15 @@ function drawForeground(ctx,cam,t,sceneId,onlyId){
     ctx.restore();
     }
   }else if(sceneId==="aula"){
+    if(item("cageLeft")) drawCourtCage(ctx,cam,t,70,430,0);
+    if(item("cageRight")) drawCourtCage(ctx,cam,t,1160,220,3);
     if(item("judges")){
-      /* pedana rialzata in prospettiva, staccata dalla parete */
+      /* pedana rialzata in prospettiva, proporzionata al protagonista */
       ctx.fillStyle="rgba(0,0,0,.30)"; ctx.beginPath();
-      ctx.ellipse(670-cam,224,154,8,0,0,Math.PI*2); ctx.fill();
-      courtPoly(ctx,[[540-cam,198],[800-cam,198],[820-cam,220],[520-cam,220]],"#7d848e");
-      courtPoly(ctx,[[520-cam,220],[820-cam,220],[820-cam,229],[520-cam,229]],"#59616d");
-      R(ctx,638-cam,220,64,4,"#9aa0a8"); R(ctx,650-cam,224,40,4,"#aeb6c0"); /* gradini */
+      ctx.ellipse(670-cam,226,128,7,0,0,Math.PI*2); ctx.fill();
+      courtPoly(ctx,[[560-cam,200],[780-cam,200],[796-cam,220],[544-cam,220]],"#7d848e");
+      courtPoly(ctx,[[544-cam,220],[796-cam,220],[796-cam,228],[544-cam,228]],"#59616d");
+      R(ctx,642-cam,220,56,4,"#9aa0a8"); R(ctx,654-cam,224,32,4,"#aeb6c0");
       var judgeLooks=[
         {skin:"#e8b088",hair:"#8a8f99",suit:"#22262f",pants:"#2b3442",tie:"#4a3a5e",robe:true,glasses:true},
         {skin:"#f2c49b",hair:"#2e2620",suit:"#26324a",pants:"#22262f",tie:"#8a2e35",robe:true,mustache:true},
@@ -3075,48 +3139,46 @@ function drawForeground(ctx,cam,t,sceneId,onlyId){
         {skin:"#c98a5e",hair:"#14161c",suit:"#26324a",pants:"#22262f",tie:"#2e5a8a",robe:true,beard:true}
       ];
       judgeLooks.forEach(function(look,i){
-        seatedCourtPerson(ctx,572+i*49-cam,214,0.94,look,Math.round(Math.sin(t*1.8+i*1.4)*1.2));
+        seatedCourtPerson(ctx,594+i*38-cam,214,0.62,look,Math.round(Math.sin(t*1.8+i*1.4)*1.1));
       });
-      courtDesk(ctx,548-cam,166,244,15,20);                  /* banco giudici in prospettiva */
-      judgeLooks.forEach(function(look,i){                   /* microfoni e mani sul banco */
-        var mx=572+i*49-cam;
+      courtDesk(ctx,566-cam,178,208,12,16);
+      judgeLooks.forEach(function(look,i){
+        var mx=594+i*38-cam;
         ctx.strokeStyle="#141a28"; ctx.lineWidth=2; ctx.beginPath();
-        ctx.moveTo(mx+16,168); ctx.quadraticCurveTo(mx+20,152,mx+12,144); ctx.stroke();
-        R(ctx,mx+8,138,9,8,"#4a5262"); R(ctx,mx+10,140,5,3,"#aeb6c0");
-        R(ctx,mx-18,162,13,6,look.skin); R(ctx,mx+6,162,13,6,look.skin);
+        ctx.moveTo(mx+12,180); ctx.quadraticCurveTo(mx+15,166,mx+9,160); ctx.stroke();
+        R(ctx,mx+5,154,8,7,"#4a5262"); R(ctx,mx+7,156,4,3,"#aeb6c0");
+        R(ctx,mx-14,174,11,5,look.skin); R(ctx,mx+4,174,11,5,look.skin);
       });
-      /* documento con sigillo e martelletto sul piano del banco */
-      R(ctx,638-cam,154,62,15,"#f6eeda"); R(ctx,643-cam,157,36,3,"#c23b2e");
-      ctx.fillStyle="#4a5262"; ctx.fillRect(643-cam,162,44,2); ctx.fillRect(643-cam,166,34,2);
-      R(ctx,686-cam,159,9,9,"#c23b2e"); R(ctx,688-cam,161,5,5,"#e88a7a");
-      var gavel=Math.abs(Math.sin(t*2.4))*7;
-      R(ctx,724-cam,160-gavel,22,6,"#8a5a34"); R(ctx,731-cam,154-gavel,8,18,"#6e4a2e");
-      R(ctx,718-cam,166,34,4,"#5a3d26");
-      signText(ctx,670-cam,214,"GIUDICI","#1a2030","#f2c94c",9);
+      R(ctx,640-cam,166,54,13,"#f6eeda"); R(ctx,645-cam,169,32,3,"#c23b2e");
+      ctx.fillStyle="#4a5262"; ctx.fillRect(645-cam,174,38,2);
+      R(ctx,682-cam,170,8,8,"#c23b2e"); R(ctx,684-cam,172,4,4,"#e88a7a");
+      var gavel=Math.abs(Math.sin(t*2.4))*5;
+      R(ctx,716-cam,172-gavel,18,5,"#8a5a34"); R(ctx,722-cam,167-gavel,7,14,"#6e4a2e");
+      R(ctx,712-cam,177,28,4,"#5a3d26");
+      signText(ctx,670-cam,208,"GIUDICI","#1a2030","#f2c94c",8);
     }
     if(item("lawyers")){
       [[512,{skin:"#e8b088",hair:"#2e2620",suit:"#2b3442",pants:"#22262f",tie:"#c23b2e"}],
        [812,{skin:"#f6d2ae",hair:"#6e4a26",suit:"#4a3a5e",pants:"#2b3442",shirt:"#f6eeda",ponytail:true,hairTie:"#c94f6d"}]
       ].forEach(function(av,i){
         var ax=av[0]-cam;
-        seatedCourtPerson(ctx,ax,228,0.96,av[1],Math.round(Math.sin(t*2.1+i*2)*1.2));
-        courtDesk(ctx,ax-42,184,84,11,18);                   /* tavolo avvocato in prospettiva */
-        R(ctx,ax-30,174,30,11,"#f6eeda"); R(ctx,ax-26,177,20,2,"#4a5262");
-        R(ctx,ax+8,176,24,9,"#f6eeda"); R(ctx,ax+12,179,15,2,"#8b93a3");
-        R(ctx,ax+28,210,20,15,"#3d2817"); R(ctx,ax+34,204,9,7,"#5a3d26"); /* valigetta a terra */
-        R(ctx,ax-34,180,12,6,av[1].skin); R(ctx,ax+22,180,12,6,av[1].skin);
+        seatedCourtPerson(ctx,ax,228,0.64,av[1],Math.round(Math.sin(t*2.1+i*2)*1.1));
+        courtDesk(ctx,ax-34,190,68,9,14);
+        R(ctx,ax-24,182,24,9,"#f6eeda"); R(ctx,ax-21,185,16,2,"#4a5262");
+        R(ctx,ax+6,183,20,8,"#f6eeda"); R(ctx,ax+9,186,13,2,"#8b93a3");
+        R(ctx,ax+24,214,17,13,"#3d2817"); R(ctx,ax+29,209,8,6,"#5a3d26");
+        R(ctx,ax-27,187,10,5,av[1].skin); R(ctx,ax+17,187,10,5,av[1].skin);
       });
-      signText(ctx,512-cam,219,"AVVOCATI","#1a2030","#f2c94c",8);
-      signText(ctx,812-cam,219,"AVVOCATI","#1a2030","#f2c94c",8);
+      signText(ctx,512-cam,216,"AVVOCATI","#1a2030","#f2c94c",7);
+      signText(ctx,812-cam,216,"AVVOCATI","#1a2030","#f2c94c",7);
     }
     if(item("publicBack")||item("publicFront")){
-      /* tribuna del pubblico a gradoni, staccata dalla parete */
       if(item("publicBack")){
         ctx.fillStyle="rgba(0,0,0,.28)"; ctx.beginPath();
-        ctx.ellipse(938-cam,222,88,7,0,0,Math.PI*2); ctx.fill();
-        courtPoly(ctx,[[858-cam,196],[1018-cam,196],[1030-cam,218],[846-cam,218]],"#6e7682");
-        courtPoly(ctx,[[846-cam,218],[1030-cam,218],[1030-cam,226],[846-cam,226]],"#4a5262");
-        R(ctx,852-cam,132,168,10,"#5a3d26");                 /* schienale tribuna */
+        ctx.ellipse(938-cam,222,78,6,0,0,Math.PI*2); ctx.fill();
+        courtPoly(ctx,[[866-cam,198],[1010-cam,198],[1020-cam,218],[856-cam,218]],"#6e7682");
+        courtPoly(ctx,[[856-cam,218],[1020-cam,218],[1020-cam,225],[856-cam,225]],"#4a5262");
+        R(ctx,862-cam,154,152,8,"#5a3d26");
         var backLooks=[
           {skin:"#f2c49b",hair:"#2e2620",suit:"#244a5e",pants:"#2b3442"},
           {skin:"#e8b088",hair:"#6e4a26",suit:"#7a2e35",pants:"#33333c",ponytail:true},
@@ -3124,9 +3186,9 @@ function drawForeground(ctx,cam,t,sceneId,onlyId){
           {skin:"#f6d2ae",hair:"#8a8f99",suit:"#5a3d26",pants:"#33333c",glasses:true}
         ];
         backLooks.forEach(function(look,i){
-          seatedCourtPerson(ctx,884+i*38-cam,216,0.82,look,Math.round(Math.sin(t*1.7+i)*1.2));
+          seatedCourtPerson(ctx,887+i*34-cam,214,0.54,look,Math.round(Math.sin(t*1.7+i)*1.1));
         });
-        R(ctx,850-cam,184,176,9,"#6e4a2e"); R(ctx,850-cam,184,176,3,"#a8703e"); /* parapetto */
+        R(ctx,860-cam,192,156,8,"#6e4a2e"); R(ctx,860-cam,192,156,3,"#a8703e");
       }
       if(item("publicFront")){
         var frontLooks=[
@@ -3136,22 +3198,21 @@ function drawForeground(ctx,cam,t,sceneId,onlyId){
           {skin:"#c98a5e",hair:"#2e2620",suit:"#244a5e",pants:"#22262f",mustache:true}
         ];
         frontLooks.forEach(function(look,i){
-          seatedCourtPerson(ctx,876+i*40-cam,240,0.90,look,Math.round(Math.sin(t*1.9+i*1.7)*1.2));
+          seatedCourtPerson(ctx,884+i*36-cam,240,0.60,look,Math.round(Math.sin(t*1.9+i*1.7)*1.1));
         });
-        R(ctx,844-cam,208,188,10,"#6e4a2e"); R(ctx,844-cam,208,188,3,"#a8703e");
-        R(ctx,844-cam,218,188,5,"#3d2817");
-        signText(ctx,938-cam,229,"PUBBLICO","#1a2030","#f2c94c",8);
+        R(ctx,852-cam,214,172,9,"#6e4a2e"); R(ctx,852-cam,214,172,3,"#a8703e");
+        R(ctx,852-cam,223,172,5,"#3d2817");
+        signText(ctx,938-cam,230,"PUBBLICO","#1a2030","#f2c94c",7);
       }
     }
     if(item("evidence")){
-      /* banco delle prove davanti ai giudici, in primo piano */
-      courtDesk(ctx,596-cam,204,150,13,20);
-      [606,646,686].forEach(function(px2){
-        R(ctx,px2-cam,190,34,15,"#f6eeda"); R(ctx,px2+4-cam,193,20,3,"#4a5262");
-        R(ctx,px2+4-cam,198,26,2,"#8b93a3"); R(ctx,px2+24-cam,196,7,7,"#c23b2e");
+      courtDesk(ctx,610-cam,208,122,10,16);
+      [618,652,686].forEach(function(px2){
+        R(ctx,px2-cam,196,28,13,"#f6eeda"); R(ctx,px2+3-cam,199,17,3,"#4a5262");
+        R(ctx,px2+3-cam,204,21,2,"#8b93a3"); R(ctx,px2+20-cam,202,6,6,"#c23b2e");
       });
-      R(ctx,716-cam,188,24,17,"#2e3442"); R(ctx,719-cam,191,18,11,"#9fd0e4"); /* foto prova */
-      signText(ctx,671-cam,228,"PROVE","#7a2e35","#ffffff",9);
+      R(ctx,714-cam,194,20,15,"#2e3442"); R(ctx,717-cam,197,14,9,"#9fd0e4");
+      signText(ctx,671-cam,228,"PROVE","#7a2e35","#ffffff",8);
     }
   }else if(sceneId==="brenta"){
     /* oggetti veri sul sentiero lungo il fiume, profondita come edicola */
@@ -3375,42 +3436,7 @@ var SCENES = {
       /* luci al neon */
       for(var lx=40;lx<WORLD;lx+=220){ R(ctx,lx-cam,12,90,7,"#f4f6f8"); R(ctx,lx-cam,19,90,3,"rgba(255,255,255,.35)"); }
       signText(ctx,670-cam,52,"AULA BUNKER · MAXIPROCESSO 1986-1987","#1a2030","#f2c94c",11);
-      /* grandi gabbie riconoscibili: telaio spesso, interno chiaro,
-         panche con persone sedute visibili, sbarre spesse DAVANTI */
-      [[70,430],[1160,220]].forEach(function(cage){
-        var gx=cage[0], gw=cage[1];
-        R(ctx,gx-cam,58,gw,144,"#39404e");                 /* telaio esterno */
-        R(ctx,gx+8-cam,66,gw-16,128,"#aeb6c0");            /* interno chiaro */
-        R(ctx,gx+8-cam,66,gw-16,18,"#8b93a3");
-        R(ctx,gx+8-cam,176,gw-16,18,"#7d848e");            /* pavimento gabbia */
-        /* due file di panche con persone sedute */
-        [118,158].forEach(function(by,row){
-          R(ctx,gx+18-cam,by+18,gw-36,7,"#5a3d26");        /* panca */
-          R(ctx,gx+22-cam,by+25,6,12,"#3d2817"); R(ctx,gx+gw-28-cam,by+25,6,12,"#3d2817");
-          for(var p=0;p<Math.floor((gw-50)/52);p++){
-            var px=gx+34+p*52+(row?16:0)-cam;
-            var skin=["#f2c49b","#e8b088","#c98a5e"][p%3];
-            var suit=["#2b3442","#4a3a5e","#5a3d26","#244a5e"][(p+row)%4];
-            R(ctx,px,by-16,16,16,skin);                    /* testa */
-            R(ctx,px,by-16,16,5,"#2e2620");                /* capelli */
-            R(ctx,px+3,by-7,3,3,"#141a28"); R(ctx,px+10,by-7,3,3,"#141a28");
-            R(ctx,px-3,by,22,19,suit);                     /* busto giacca */
-            R(ctx,px+6,by,5,12,"#f6f1e2");                 /* camicia */
-            R(ctx,px-5,by+17,12,6,suit); R(ctx,px+9,by+17,12,6,suit); /* gambe sedute */
-            R(ctx,px-5,by+23,5,9,"#22262f"); R(ctx,px+16,by+23,5,9,"#22262f");
-          }
-        });
-        /* sbarre spesse davanti alle persone */
-        ctx.fillStyle="#22262f";
-        for(var bx=10;bx<gw-6;bx+=18) ctx.fillRect(gx+bx-cam,62,6,136);
-        R(ctx,gx-cam,58,gw,8,"#22262f"); R(ctx,gx-cam,104,gw,6,"#22262f");
-        R(ctx,gx-cam,150,gw,6,"#22262f"); R(ctx,gx-cam,194,gw,8,"#22262f");
-        R(ctx,gx-cam,58,8,144,"#22262f"); R(ctx,gx+gw-8-cam,58,8,144,"#22262f");
-        /* porta della gabbia con serratura */
-        ctx.strokeStyle="#14161c"; ctx.lineWidth=4;
-        ctx.strokeRect(gx+gw-64-cam,72,52,122);
-        R(ctx,gx+gw-20-cam,128,10,14,"#e0a32e"); R(ctx,gx+gw-17-cam,132,4,5,"#141a28");
-      });
+      /* gabbie/prigioni 3D con persone dentro: oggetti veri in drawForeground */
       /* giudici: corpi completi e banco in prospettiva in drawForeground, staccati dalla parete */
       /* ritratti sul muro: Buscetta e Riina in cornice */
       [[1018,"#8a8f99","#22262f"],[1102,"#1e1c20","#14161c"]].forEach(function(fr){
@@ -3758,7 +3784,7 @@ function collisionZones(sceneId,insideRadio){
           capaci:[[360,500,226,234],[852,940,220,230],[1004,1018,228,236],[1064,1078,228,236],[1144,1162,228,236]],
           damelio:[[694,846,216,226],[1024,1040,228,236],[1228,1308,220,230]],
           cinisi:(insideRadio?[[553,727,224,236]]:[]),
-          aula:[[540,800,222,232],[468,556,228,238],[768,856,228,238],[850,1026,230,242],[594,748,238,248]],
+          aula:[[64,506,216,226],[1154,1386,216,226],[544,796,222,232],[472,552,228,238],[772,852,228,238],[852,1024,230,242],[604,742,238,248]],
           brenta:[[432,448,230,240],[680,692,222,234],[744,756,222,234],[772,820,228,238],[1278,1294,230,240],[980,1122,232,240]]}[sceneId]||[];
 }
 function hitsCollision(sceneId,insideRadio,x,y){
