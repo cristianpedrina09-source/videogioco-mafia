@@ -2551,15 +2551,34 @@ function drawBicycle(ctx,x,y,color){
 /* Oggetti ed easter egg sul marciapiede/strada/fiume: vanno disegnati
    DOPO il suolo, altrimenti marciapiede e guardrail li coprono.
    Qui stanno in primo piano, riconoscibili e al posto giusto. */
-function drawForeground(ctx,cam,t,sceneId){
+/* Profondita' vera degli oggetti veri: ogni oggetto ha una y di base.
+   Viene inserito nella lista degli attori ordinata per y: se il
+   protagonista passa DIETRO (piedi sopra la base) l'oggetto e'
+   disegnato dopo e gli copre i piedi; se passa DAVANTI (piedi sotto
+   la base, verso la strada) il protagonista e' disegnato dopo e
+   l'oggetto resta dietro di lui. */
+function foregroundDepth(sceneId){
+  return {
+    albero:[["memorial",220],["pigeons",236],["shopkeeper",216]],
+    capaci:[["memorial",232],["edicola",228],["signpost",234],["highway",234],["pigeons",236]],
+    damelio:[["memorial",224]],
+    cinisi:[["table",232],["scooter",238],["flyer",300]],
+    brenta:[["sign1",238],["fence",222],["ducks",240],["bike",236],["sign2",238]]
+  }[sceneId]||[];
+}
+function drawForeground(ctx,cam,t,sceneId,onlyId){
+  function item(id){ return !onlyId || onlyId===id; }
   if(sceneId==="albero"){
-    flowers(ctx,726-cam,214,68); drawCandles(ctx,736-cam,214,48,t);
-    drawPigeons(ctx,590,cam,236,t);
+    if(item("memorial")){ flowers(ctx,726-cam,214,68); drawCandles(ctx,736-cam,214,48,t); }
+    if(item("pigeons")) drawPigeons(ctx,590,cam,236,t);
     /* negoziante col braccio alzato FERMO, un braccio solo */
-    person(ctx,208-cam,216,1,0,false,Object.assign({},NPC_LOOKS[5],{scale:0.84,raisedArm:false}));
+    if(item("shopkeeper")) person(ctx,208-cam,216,1,0,false,Object.assign({},NPC_LOOKS[5],{scale:0.84,raisedArm:false}));
   }else if(sceneId==="capaci"){
-    stele(ctx,430-cam,240,null);
-    flowers(ctx,366-cam,242,128); drawCandles(ctx,392-cam,242,84,t);
+    if(item("memorial")){
+      stele(ctx,430-cam,240,null);
+      flowers(ctx,366-cam,242,128); drawCandles(ctx,392-cam,242,84,t);
+    }
+    if(item("edicola")){
     /* edicola con documento in evidenza */
     R(ctx,858-cam,168,64,6,"#2e3442"); R(ctx,862-cam,174,56,38,"#5a6b8a");
     signText(ctx,890-cam,160,"EDICOLA","#f6eeda","#1a2030",9);
@@ -2574,18 +2593,22 @@ function drawForeground(ctx,cam,t,sceneId){
     for(var i=0;i<3;i++) ctx.fillRect(911-cam,192+i*5,20,2);
     R(ctx,911-cam,207,12,3,"#e0a32e");
     R(ctx,864-cam,212,4,14,"#2e3442"); R(ctx,912-cam,212,4,14,"#2e3442");
-    drawSignpost(ctx,1152-cam,242,[["CAPACI",-1,"#1d6b46"],["PALERMO",1,"#1d6b46"]]);
-    /* cartello autostradale: pali e pannello in primo piano */
+    }
+    if(item("signpost")) drawSignpost(ctx,1152-cam,242,[["CAPACI",-1,"#1d6b46"],["PALERMO",1,"#1d6b46"]]);
+    if(item("highway")){
+    /* cartello autostradale: pali e pannello, profondita' vera */
     R(ctx,1010-cam,196,5,46,"#6e7682"); R(ctx,1070-cam,196,5,46,"#6e7682");
     R(ctx,990-cam,172,104,26,"#1d6b46");
     ctx.strokeStyle="#ffffff"; ctx.lineWidth=1; ctx.strokeRect(993-cam,175,98,20);
     ctx.fillStyle="#fff"; ctx.font="bold 9px 'Courier New',monospace"; ctx.textAlign="center";
     ctx.fillText("A29 PALERMO →",1042-cam,184);
     ctx.font="bold 7px 'Courier New',monospace"; ctx.fillText("AEROPORTO CAPACI",1042-cam,193); ctx.textAlign="left";
-    drawPigeons(ctx,540,cam,232,t);
-    drawPigeons(ctx,990,cam,232,t);
+    }
+    if(item("pigeons")){ drawPigeons(ctx,540,cam,232,t); drawPigeons(ctx,990,cam,232,t); }
   }else if(sceneId==="damelio"){
-    /* fiori bellissimi centrali con foto ripristinati esattamente, in primo piano; fiori a sinistra rimossi */
+    if(item("memorial")){
+    /* fiori bellissimi centrali con foto ripristinati esattamente; fiori a sinistra rimossi.
+       Profondita' vera: davanti ci si passa, dietro coprono i piedi. */
     flowers(ctx,700-cam,216,140); flowers(ctx,716-cam,208,108);
     drawCandles(ctx,724-cam,216,96,t);
     R(ctx,752-cam,176,38,34,"#2e3442"); R(ctx,755-cam,179,32,28,"#f6eeda");
@@ -2593,8 +2616,10 @@ function drawForeground(ctx,cam,t,sceneId){
     R(ctx,761-cam,187,6,7,"#f2c49b"); R(ctx,776-cam,187,6,7,"#e8b088");
     R(ctx,759-cam,194,10,5,"#2b3442"); R(ctx,774-cam,194,10,5,"#4a3a5e");
     R(ctx,766-cam,210,10,6,"#5a3d26");
+    }
   }else if(sceneId==="cinisi"){
-    /* tavolo Radio Aut vero in primo piano: piano, gambe, microfono, mixer, cuffie */
+    if(item("table")){
+    /* tavolo Radio Aut vero, profondita' vera: piano, gambe, microfono, mixer, cuffie */
     R(ctx,1000-cam,232,142,6,"rgba(0,0,0,.25)");
     R(ctx,1012-cam,206,8,28,"#5a3d26"); R(ctx,1122-cam,206,8,28,"#5a3d26");
     R(ctx,1002-cam,196,138,10,"#8a5a34"); R(ctx,1002-cam,196,138,3,"#a8703e");
@@ -2606,21 +2631,26 @@ function drawForeground(ctx,cam,t,sceneId){
     for(var mx2=0;mx2<5;mx2++) ctx.fillRect(1023+mx2*7-cam,184,4,8);
     R(ctx,1102-cam,182,30,14,"#2e3442");                /* cuffie */
     R(ctx,1106-cam,178,22,6,"#141a28");
-    scooter(ctx,1246-cam,234,"#e0a32e");
+    }
+    if(item("scooter")) scooter(ctx,1246-cam,234,"#e0a32e");
+    if(item("flyer")){
     var fall=((t*26)%76);
     ctx.save(); ctx.translate(856-cam,150+fall); ctx.rotate(Math.sin(t*3)*0.5);
     R(ctx,-8,-10,16,20,"#f6eeda"); R(ctx,-8,-10,16,5,"#c23b2e");
     ctx.fillStyle="#4a5262"; ctx.fillRect(-5,-2,10,2); ctx.fillRect(-5,2,8,2);
     ctx.restore();
+    }
   }else if(sceneId==="brenta"){
-    drawSignpost(ctx,440-cam,244,[["BRENTA",1,"#2e5a8a"],["CITTADELLA",-1,"#2e5a8a"]]);
-    R(ctx,686-cam,180,5,34,"#5a3d26"); R(ctx,750-cam,180,5,34,"#5a3d26");
-    ctx.fillStyle="#2e3442";
-    for(var gt=0;gt<12;gt++){ ctx.fillRect(990+gt*10-cam,196,3,22); }
-    R(ctx,988-cam,194,122,4,"#2e3442"); R(ctx,988-cam,214,122,4,"#2e3442");
-    drawDucks(ctx,cam,t);
-    drawBicycle(ctx,796-cam,232,"#1f7a72");
-    drawSignpost(ctx,1286-cam,244,[["PADOVA",-1,"#2e5a8a"],["VENEZIA",1,"#2e5a8a"]]);
+    if(item("sign1")) drawSignpost(ctx,440-cam,244,[["BRENTA",1,"#2e5a8a"],["CITTADELLA",-1,"#2e5a8a"]]);
+    if(item("fence")){
+      R(ctx,686-cam,180,5,34,"#5a3d26"); R(ctx,750-cam,180,5,34,"#5a3d26");
+      ctx.fillStyle="#2e3442";
+      for(var gt=0;gt<12;gt++){ ctx.fillRect(990+gt*10-cam,196,3,22); }
+      R(ctx,988-cam,194,122,4,"#2e3442"); R(ctx,988-cam,214,122,4,"#2e3442");
+    }
+    if(item("ducks")) drawDucks(ctx,cam,t);
+    if(item("bike")) drawBicycle(ctx,796-cam,232,"#1f7a72");
+    if(item("sign2")) drawSignpost(ctx,1286-cam,244,[["PADOVA",-1,"#2e5a8a"],["VENEZIA",1,"#2e5a8a"]]);
   }
 }
 
@@ -2642,7 +2672,7 @@ var SCENES = {
       streetProps(ctx,cam,t,0);
       tree(ctx,430-cam,202,1.15,true);                 /* biglietti appesi ai rami */
       plaque(ctx,760-cam,138,null);                    /* targa sul palazzo, vicino al portone */
-      flowers(ctx,726-cam,214,68); drawCandles(ctx,736-cam,214,48,t);
+      /* fiori memoriale: oggetto vero con profondita', vedi drawForeground */
         bench(ctx,640-cam,214); bench(ctx,1180-cam,214);
       /* piccioni e negoziante col braccio alzato fermo sono in
          drawForeground (sopra il suolo) */
@@ -2723,9 +2753,8 @@ var SCENES = {
       if(Math.floor(t*1.6)%2===0) R(ctx,1118-cam,108,9,9,"#e04a3a");
       ctx.fillStyle="#ff8a7a"; ctx.font="bold 8px 'Courier New',monospace";
       ctx.fillText("ON AIR",1092-cam,116);
-      /* tavolo con microfono: oggetto vero in primo piano, vedi drawForeground */
+      /* tavolo con microfono e scooter: oggetti veri con profondita', vedi drawForeground */
       bench(ctx,640-cam,214);
-      scooter(ctx,1246-cam,234,"#e0a32e");
       /* easter egg: volantino che si stacca e cade */
       var fall=((t*26)%120);
       ctx.save(); ctx.translate(856-cam,150+fall); ctx.rotate(Math.sin(t*3)*0.5);
@@ -3200,13 +3229,20 @@ function startScene(cfg){
     game.moving=!!(mx||my);
     if(game.moving){
       var prevX=game.x, prevY=game.y;
-      game.x+=mx*148*dt;
-      game.y+=my*74*dt;
-      game.x=Math.max(46,Math.min(WORLD-40,game.x));
-      game.y=Math.max(sc2.walk[0],Math.min(sc2.walk[1],game.y));
-      /* memoriale: non si passa sopra fiori e stele */
-      var MEM={albero:[[720,800]],capaci:[[360,500],[852,940],[1004,1018],[1064,1078],[1144,1162]],damelio:[[694,846]],cinisi:[[996,1146]]}[game.sceneId]||[]; /* oggetti veri: blocco senza teletrasporto, si passa dietro sul marciapiede (y<=222) */
-      MEM.forEach(function(z){ if(game.y>222 && game.x>z[0] && game.x<z[1]){ game.x=prevX; game.y=prevY; } });
+      var nx=Math.max(46,Math.min(WORLD-40,game.x+mx*148*dt));
+      var ny=Math.max(sc2.walk[0],Math.min(sc2.walk[1],game.y+my*74*dt));
+      /* Oggetti veri: impronta stretta a terra [x1,x2,y1,y2]. Non ci si
+         cammina sopra, ma si passa sia DIETRO (y<y1, marciapiede) sia
+         DAVANTI (y>y2, verso la strada). Assi separati: scivola lungo
+         l'oggetto, niente blocco totale e niente teletrasporto. */
+      var MEM={albero:[[720,800,212,222]],
+               capaci:[[360,500,226,234],[852,940,220,230],[1004,1018,228,236],[1064,1078,228,236],[1144,1162,228,236]],
+               damelio:[[694,846,216,226]],
+               cinisi:[[996,1146,224,234]]}[game.sceneId]||[];
+      function hitsObj(x,y){ return MEM.some(function(z){ return x>z[0]&&x<z[1]&&y>z[2]&&y<z[3]; }); }
+      if(hitsObj(prevX,prevY) || !hitsObj(nx,ny)){ game.x=nx; game.y=ny; }
+      else if(!hitsObj(nx,prevY)){ game.x=nx; }
+      else if(!hitsObj(prevX,ny)){ game.y=ny; }
       if(mx<0) game.dir=-1; else if(mx>0) game.dir=1;
       game.phase+=dt*11;
     }
@@ -3229,6 +3265,9 @@ function startScene(cfg){
     var actors=[];
     game.npcs.forEach(function(n){ actors.push({y:n.y,kind:"npc",n:n}); });
     actors.push({y:game.y,kind:"player"});
+    /* oggetti veri con profondita' vera, ordinati per y di base insieme
+       a protagonista e passanti: dietro coprono i piedi, davanti restano dietro */
+    foregroundDepth(game.sceneId).forEach(function(o){ actors.push({y:o[1],kind:"fg",id:o[0]}); });
     actors.sort(function(a,b){return a.y-b.y;});
     /* colonnine sul cordolo */
     if(sc3.ground==="street"||sc3.ground==="highway"){
@@ -3238,7 +3277,8 @@ function startScene(cfg){
       }
     }
     actors.forEach(function(a){
-      if(a.kind==="player"){
+      if(a.kind==="fg"){ drawForeground(ctx2,cam,t,game.sceneId,a.id); }
+      else if(a.kind==="player"){
         /* il ragazzo e' piu' basso dei passanti adulti, in ogni punto del marciapiede */
         var ps=0.56+((game.y-sc3.walk[0])/(sc3.walk[1]-sc3.walk[0]))*0.13;
         var look=Object.assign({},PLAYER_LOOK,{scale:ps});
@@ -3250,9 +3290,6 @@ function startScene(cfg){
         person(ctx2,n.x-cam,n.y,n.dir,n.phase,!n.standing,Object.assign({},n.look,{scale:ns}));
       }
     });
-    /* oggetti veri in primo piano DOPO il protagonista, come l'autobus:
-       coprono chi ci passa dietro, non sono sfondo da calpestare */
-    drawForeground(ctx2,cam,t,game.sceneId);
     /* autobus in primo piano: copre chi ci passa dietro */
     if(sc3.ground!=="interior" && sc3.ground!=="classroom") schoolBus(ctx2,26-cam,248);
     /* auto veloci sulla strada, in primo piano */
