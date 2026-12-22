@@ -3165,8 +3165,7 @@ function drawObjectiveArrow(ctx,cam,t,sc){
     if(game.found.indexOf(i)<0){ target=game.proofs[i]; break; }
   }
   if(game.sceneId==="cinisi" && !game.insideRadio){
-    if(target<0) return;
-    target=477; /* fuori indica la porta: le prove sono dentro Radio Aut */
+    target=477; /* fuori indica sempre la porta, anche a prove gia' raccolte (versione libera) */
   }
   if(target<0) return; /* tutte raccolte: nessuna freccetta */
   if(Math.abs(target-game.x)<46) return; /* arrivato: sparisce */
@@ -3341,8 +3340,8 @@ function startScene(cfg){
     if(game.sceneId!=="cinisi" || game.insideRadio)
       game.proofs.forEach(function(px,pi){ if(Math.abs(px-game.x)<46) near=pi; });
     game.near=near;
-    game.nearDoor=game.sceneId==="cinisi"&&!game.insideRadio&&Math.abs(game.x-477)<54;
-    game.nearExit=game.sceneId==="cinisi"&&game.insideRadio&&Math.abs(game.x-225)<54;
+    game.nearDoor=game.sceneId==="cinisi"&&!game.insideRadio&&Math.abs(game.x-477)<86;
+    game.nearExit=game.sceneId==="cinisi"&&game.insideRadio&&Math.abs(game.x-225)<86;
   }
   function draw(){
     var ctx2=game.ctx, cam=Math.round(game.cam), t=game.t, sc3=game.scene;
@@ -3423,8 +3422,10 @@ function gameInteract(){
   if(dlg){ advanceDialogue(); return; }
   if(panelOpen) return;
   if(!game || game.preview) return;
-  if(game.nearDoor){ enterRadioAut(); return; }
-  if(game.nearExit){ exitRadioAut(); return; }
+  /* controllo diretto, non solo nearDoor aggiornato nel frame:
+     in libera le prove sono gia' complete e l'ingresso deve funzionare comunque */
+  if(game.sceneId==="cinisi" && !game.insideRadio && Math.abs(game.x-477)<86){ enterRadioAut(); return; }
+  if(game.sceneId==="cinisi" && game.insideRadio && Math.abs(game.x-225)<86){ exitRadioAut(); return; }
   if(game.near>=0 && game.onExamine) game.onExamine(game.near);
   /* lontano da tutto non succede niente: la freccetta indica solo
      dove andare, non dice mai di premere il tasto */
@@ -3758,7 +3759,7 @@ function incompleteHtml(s,foundList){
   return html;
 }
 function renderInvestigation(i){
-  paused=false;
+  paused=false; panelOpen=false;
   document.getElementById("pause-overlay").classList.add("hidden");
   stopCine(); updateHud();
   app.className="wrap screen-play";
