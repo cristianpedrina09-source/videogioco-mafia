@@ -3605,51 +3605,10 @@ function drawObjectiveArrow(ctx,cam,t,sc){
 }
 
 
-/* --- personaggi vivi: fumetti brevi, guida e testimoni ---
+/* --- personaggi vivi: guida, compagni e testimoni animati ---
    Solo vita di scena: nessun personaggio blocca il passaggio,
-   nessuna collisione nuova e nessun dialogo obbligatorio. */
-var LIVING_PASSANTI={
-  albero:["Che albero pieno di biglietti.","Palermo ricorda.","Leggiamo un biglietto?"],
-  capaci:["Qui si passa in silenzio.","Non dimentichiamo.","Guarda il memoriale."],
-  damelio:["Via D'Amelio, memoria viva.","Fiori per Paolo.","Palermo non dimentica."],
-  cinisi:["Hai sentito Radio Aut?","Peppino parlava chiaro.","Parole libere!"],
-  brenta:["Che bello il fiume.","Andiamo verso Cittadella.","La memoria viaggia con noi."]
-};
-var LIVING_GUIDA={
-  albero:"Guardate i biglietti sull'albero.",
-  capaci:"Guardate il memoriale, con rispetto.",
-  damelio:"Guardate i fiori e la foto.",
-  cinisi:"La porta di Radio Aut è lì.",
-  aula:"Guardate gabbie, giudici e prove.",
-  brenta:"Seguite il sentiero lungo il fiume."
-};
-function drawSpeechBubble(ctx,x,y,text){
-  ctx.save();
-  ctx.font="bold 11px 'Courier New',monospace";
-  var w=Math.ceil(ctx.measureText(text).width)+18, h=24;
-  var bx=Math.max(6,Math.min(VW-w-6,Math.round(x-w/2))), by=Math.max(6,Math.round(y-h));
-  ctx.fillStyle="rgba(0,0,0,.28)"; ctx.fillRect(bx+3,by+3,w,h);
-  ctx.fillStyle="#fffdf4"; ctx.strokeStyle="#141a28"; ctx.lineWidth=2;
-  ctx.beginPath();
-  if(ctx.roundRect) ctx.roundRect(bx,by,w,h,7); else ctx.rect(bx,by,w,h);
-  ctx.fill(); ctx.stroke();
-  var tx=Math.max(bx+12,Math.min(bx+w-12,x));
-  ctx.beginPath(); ctx.moveTo(tx-6,by+h-1); ctx.lineTo(tx+6,by+h-1); ctx.lineTo(tx,by+h+8);
-  ctx.closePath(); ctx.fillStyle="#fffdf4"; ctx.fill();
-  ctx.strokeStyle="#141a28"; ctx.beginPath(); ctx.moveTo(tx-6,by+h-1); ctx.lineTo(tx,by+h+8); ctx.lineTo(tx+6,by+h-1); ctx.stroke();
-  ctx.fillStyle="#1a2030"; ctx.textAlign="center"; ctx.textBaseline="middle";
-  ctx.fillText(text,bx+w/2,by+h/2+1);
-  ctx.restore();
-}
-function livingBubble(ctx,cam,t,wx,wy,text,offset){
-  if(!game || dlg || !text) return;
-  if(Math.abs(wx-game.x)>360) return;
-  var cycle=(t+(offset||0))%11;
-  if(cycle>3.6) return;
-  var sx=wx-cam;
-  if(sx<-90||sx>VW+90) return;
-  drawSpeechBubble(ctx,sx,wy,text);
-}
+   nessuna collisione nuova, nessun fumetto di commento e nessun
+   dialogo obbligatorio. I dialoghi veri restano nei pannelli. */
 
 /* impronte a terra degli oggetti veri [x1,x2,y1,y2]: valgono per
    protagonista e passanti, nessuno ci cammina sopra */
@@ -3675,31 +3634,30 @@ function startScene(cfg){
     npcs.push({ x:300+i*230, min:240+i*210, max:520+i*210, dir:i%2? -1:1,
       speed:26+((i*13)%22), phase:i*1.7, y:212+((i*17)%24),
       look:cfg.teacher?CLASSMATE_LOOKS[i%2]:NPC_LOOKS[i%NPC_LOOKS.length],
-      standing:false, kid:!!cfg.teacher, role:"passante",
-      line:(LIVING_PASSANTI[cfg.sceneId]||["Ciao!"])[i%3], offset:i*2.7 });
+      standing:false, kid:!!cfg.teacher, role:"passante" });
     var spawned=npcs[npcs.length-1];
     if(hitsCollision(cfg.sceneId,false,spawned.x,spawned.y))
       spawned.y=hitsCollision(cfg.sceneId,false,spawned.x,sc.walk[1]-2)?sc.walk[0]+2:sc.walk[1]-2;
   }
   /* la guida aspetta vicino al pullman, i compagni di classe col protagonista */
   if(cfg.teacher){
-    npcs.push({ x:330, min:330, max:330, dir:1, speed:0, phase:0, y:224, look:TEACHER_LOOK, standing:true, role:"prof", line:"Raccontaci cosa hai imparato.", offset:1 });
+    npcs.push({ x:330, min:330, max:330, dir:1, speed:0, phase:0, y:224, look:TEACHER_LOOK, standing:true, role:"prof" });
   }else if(!cfg.preview){
     /* la guida aspetta sul marciapiede: all'Albero Falcone e' lei la
        terza prova, nelle altre tappe sta vicino al pullman */
     var guideX=(cfg.sceneId==="albero")?1080:196;
-    npcs.push({ x:guideX, min:guideX, max:guideX, dir:guideX>600?-1:1, speed:0, phase:0, y:226, look:GUIDE_LOOK, standing:true, role:"guida", line:LIVING_GUIDA[cfg.sceneId]||"Guardate bene intorno.", offset:0 });
-    npcs.push({ x:322, min:322, max:322, dir:-1, speed:0, phase:0, y:230, look:CLASSMATE_LOOKS[0], standing:true, kid:true, role:"compagno", line:"Hai visto? Prendi appunti!", offset:4 });
-    npcs.push({ x:362, min:362, max:362, dir:-1, speed:0, phase:0, y:218, look:CLASSMATE_LOOKS[1], standing:true, kid:true, role:"compagno", line:"Io scrivo tutto nel diario.", offset:7 });
+    npcs.push({ x:guideX, min:guideX, max:guideX, dir:guideX>600?-1:1, speed:0, phase:0, y:226, look:GUIDE_LOOK, standing:true, role:"guida" });
+    npcs.push({ x:322, min:322, max:322, dir:-1, speed:0, phase:0, y:230, look:CLASSMATE_LOOKS[0], standing:true, kid:true, role:"compagno" });
+    npcs.push({ x:362, min:362, max:362, dir:-1, speed:0, phase:0, y:218, look:CLASSMATE_LOOKS[1], standing:true, kid:true, role:"compagno" });
     /* testimoni veri in strada, vicino all'oggetto della prova */
     if(cfg.sceneId==="capaci")
-      npcs.push({ x:1090, min:1090, max:1090, dir:-1, speed:0, phase:0, y:226, look:NPC_LOOKS[3], standing:true, role:"testimone", line:"Io ricordo quel giorno.", offset:2 });
+      npcs.push({ x:1090, min:1090, max:1090, dir:-1, speed:0, phase:0, y:226, look:NPC_LOOKS[3], standing:true, role:"testimone" });
     if(cfg.sceneId==="damelio"){
-      npcs.push({ x:1084, min:1084, max:1084, dir:-1, speed:0, phase:0, y:228, look:NPC_LOOKS[3], standing:true, role:"testimone", line:"Qui viveva Paolo Borsellino.", offset:2 });
-      npcs.push({ x:1134, min:1134, max:1134, dir:-1, speed:0, phase:0, y:218, look:NPC_LOOKS[5], standing:true, role:"testimone", line:"Non dimentichiamo.", offset:6 });
+      npcs.push({ x:1084, min:1084, max:1084, dir:-1, speed:0, phase:0, y:228, look:NPC_LOOKS[3], standing:true, role:"testimone" });
+      npcs.push({ x:1134, min:1134, max:1134, dir:-1, speed:0, phase:0, y:218, look:NPC_LOOKS[5], standing:true, role:"testimone" });
     }
   }else{
-    npcs.push({ x:196, min:196, max:196, dir:1, speed:0, phase:0, y:226, look:GUIDE_LOOK, standing:true, role:"guida", line:"Benvenuti a Palermo!", offset:0 });
+    npcs.push({ x:196, min:196, max:196, dir:1, speed:0, phase:0, y:226, look:GUIDE_LOOK, standing:true, role:"guida" });
   }
   var cars = [];
   if(sc.ground==="street"||sc.ground==="highway"||sc.ground==="brenta"){
@@ -3882,22 +3840,6 @@ function startScene(cfg){
     if(!game.insideRadio && sc3.ground!=="interior" && sc3.ground!=="classroom") schoolBus(ctx2,26-cam,248);
     /* auto veloci sulla strada, in primo piano */
     if(!game.insideRadio) game.cars.forEach(function(car){ var y=car.lane?297:270, s=car.lane?1.5:1.08; modernCar(ctx2,car.x-cam,y,car.color,car.dir,s); });
-    /* fumetti brevi dei personaggi vivi, sopra la scena ma mai bloccanti */
-    if(!game.insideRadio) game.npcs.forEach(function(n){
-      var headY=n.y-(n.kid?48:62);
-      livingBubble(ctx2,cam,t,n.x,headY,n.line,n.offset||0);
-    });
-    if(game.sceneId==="cinisi"&&game.insideRadio)
-      livingBubble(ctx2,cam,t,640,158,(Math.floor(t/11)%2)?"Parole libere, in diretta!":"In onda: nomi e cognomi!",0);
-    if(game.sceneId==="aula"){
-      livingBubble(ctx2,cam,t,670,124,"Silenzio in aula.",0);
-      livingBubble(ctx2,cam,t,921,120,"Ascoltiamo le prove.",4);
-      livingBubble(ctx2,cam,t,814,140,"Presidente, una domanda.",7.5);
-    }
-    if(game.sceneId==="pierobon"){
-      livingBubble(ctx2,cam,t,540,158,"Raccontaci la gita!",3);
-      livingBubble(ctx2,cam,t,835,158,"Falcone, Borsellino, Impastato.",7);
-    }
     drawObjectiveArrow(ctx2,cam,t,sc3);
     if(game.dlgShift>0.5) ctx2.restore();
   }
