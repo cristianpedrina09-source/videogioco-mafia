@@ -2358,7 +2358,6 @@ function plaque(ctx,x,y,label,sub){
 function modernCar(ctx,x,y,color,dir,s){
   s=s||1; dir=dir||1;
   ctx.save(); ctx.translate(x,y); ctx.scale(dir*s,s);
-  R(ctx,-34,2,70,4,"rgba(0,0,0,.35)");                    /* ombra */
   R(ctx,-33,-16,66,13,color); R(ctx,-35,-11,70,9,color);  /* carrozzeria */
   R(ctx,-35,-11,70,3,"rgba(255,255,255,.28)");
   R(ctx,-33,-5,66,3,"rgba(0,0,0,.28)");
@@ -2394,7 +2393,7 @@ function modernCar(ctx,x,y,color,dir,s){
 function schoolBus(ctx,x,y){
   /* pullman della gita, moderno e grande, parcheggiato a sinistra */
   ctx.save(); ctx.translate(x,y); ctx.scale(1.18,1.18); ctx.translate(-x,-y);
-  groundShadow(ctx,x+68,y+10,76); poly(ctx,[[x,y-52],[x+12,y-60],[x+144,y-60],[x+132,y-52]],"#c97f22"); poly(ctx,[[x+132,y-52],[x+144,y-60],[x+144,y-16],[x+132,y-8]],"#a86618"); R(ctx,x,y-52,132,44,"#e8a13a"); R(ctx,x,y-52,132,6,"#f2b95c"); R(ctx,x+122,y-52,10,44,"rgba(0,0,0,.16)");
+  poly(ctx,[[x,y-52],[x+12,y-60],[x+144,y-60],[x+132,y-52]],"#c97f22"); poly(ctx,[[x+132,y-52],[x+144,y-60],[x+144,y-16],[x+132,y-8]],"#a86618"); R(ctx,x,y-52,132,44,"#e8a13a"); R(ctx,x,y-52,132,6,"#f2b95c"); R(ctx,x+122,y-52,10,44,"rgba(0,0,0,.16)");
   R(ctx,x,y-16,132,8,"#c97f22");
   R(ctx,x+104,y-46,24,20,"#22364a"); R(ctx,x+108,y-44,9,8,"#9fd0e4");
   for(var i=0;i<5;i++){ R(ctx,x+8+i*19,y-46,15,16,"#22364a"); R(ctx,x+10+i*19,y-44,6,6,"#9fd0e4"); }
@@ -2409,7 +2408,6 @@ function schoolBus(ctx,x,y){
   [[x+24],[x+104]].forEach(function(wx){
     R(ctx,wx[0]-9,y-10,18,18,"#14161c"); R(ctx,wx[0]-4,y-5,8,8,"#cfd4d8"); R(ctx,wx[0]-2,y-3,4,4,"#4a5262");
   });
-  R(ctx,x-2,y+6,138,4,"rgba(0,0,0,.25)");
   ctx.restore();
 }
 function scooter(ctx,x,y,color){ groundShadow(ctx,x+2,y+5,22);
