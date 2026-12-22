@@ -287,7 +287,7 @@ h1,h2,h3{font-family:"Bitter",Georgia,serif}
 .diary-page h3{font-family:"Press Start 2P",monospace;font-size:.68rem;line-height:1.7;margin:18px 0 6px;color:var(--red)}
 .diary-page p{margin:0 0 10px}
 .diary-kicker{font-family:"Press Start 2P",monospace;font-size:.56rem;line-height:1.7;color:var(--teal)}
-.diary-cover{text-align:left;padding-top:8px}.diary-photo{width:100%;height:110px;object-fit:cover;border-radius:10px;border:3px solid #26304a;margin:6px 0}.route-map{display:flex;align-items:center;gap:4px;margin:14px 0 4px;font-size:.72rem;font-weight:800}.route-map i{flex:1;height:4px;background:#c8cfd8;border-radius:2px}.route-map i.done{background:#e0a32e}.route-map span{white-space:nowrap}.names-list{text-align:left;line-height:1.7}
+.diary-cover{text-align:left;padding-top:8px}.diary-photo{display:block;width:100%;height:150px;object-fit:cover;border-radius:10px;border:3px solid #26304a;margin:6px 0 4px}.photo-credit{font-family:"Bitter",Georgia,serif;font-size:.72rem;line-height:1.35;color:#526078;margin:0 0 8px}.photo-credit a{color:#245a8f;font-weight:700}.mini-card img,.diary-card img{image-rendering:auto}.mini-photo-credit{font-size:.68rem;line-height:1.3;color:#526078;margin-top:4px}.mini-photo-credit a{color:#245a8f;font-weight:700}.route-map{display:flex;align-items:center;gap:4px;margin:14px 0 4px;font-size:.72rem;font-weight:800}.route-map i{flex:1;height:4px;background:#c8cfd8;border-radius:2px}.route-map i.done{background:#e0a32e}.route-map span{white-space:nowrap}.names-list{text-align:left;line-height:1.7}
 .diary-cover .cover-title{font-family:"Press Start 2P",monospace;font-size:clamp(1.05rem,4.4vw,1.5rem);line-height:1.75;color:#26304a}
 .diary-stamp{display:inline-block;transform:rotate(-4deg);border:3px solid var(--red);color:var(--red);
   border-radius:5px;padding:3px 12px;font-family:"Press Start 2P",monospace;font-size:.58rem;line-height:1.7;margin:12px 0}
@@ -706,7 +706,7 @@ html,body{overflow-x:clip}
 .quiz-progress span{flex:none;margin-left:5px;font-family:"Press Start 2P",monospace;
   font-size:.6rem;line-height:1.6;color:var(--muted)}
 .quiz-photo{margin:10px 0 2px;border:3px solid #000;border-radius:8px;overflow:hidden;background:#ddd;box-shadow:3px 3px 0 #000}
-.quiz-photo img{display:block;width:100%;height:118px;object-fit:cover}
+.quiz-photo img{display:block;width:100%;height:150px;object-fit:cover}.quiz-photo .quiz-credit{display:block;margin-top:2px;font-size:.68rem;font-weight:600;letter-spacing:0;text-transform:none}.quiz-photo .quiz-credit a{color:#245a8f}
 .quiz-photo figcaption{padding:5px 9px;background:var(--paper2);font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
 .quiz-speed{display:inline-block;margin-top:8px;padding:4px 8px;border:2px solid #000;border-radius:999px;background:#fff3bf;font-size:.82rem;font-weight:800}
 .quiz-panel h3{margin:9px 0 12px;font-size:clamp(1.12rem,4.6vw,1.32rem);line-height:1.28}
@@ -1143,8 +1143,10 @@ setTimeout(function(){
 /* ================= DATI DEL GIOCO ================= */
 var STAGES = [
 {
-  id:"albero", num:1, place:"Albero Falcone", where:"Via Notarbartolo, Palermo", img:"img1.webp",
-  alt:"Uno studente con lo zaino guarda il grande albero di Palermo coperto di biglietti di memoria",
+  id:"albero", num:1, place:"Albero Falcone", where:"Via Notarbartolo, Palermo", img:"https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni_Falcone_tree2.jpg?width=1280",
+  photoCaption:"Foto vera: l’Albero Falcone in via Notarbartolo, con i biglietti lasciati dai cittadini", photoCredit:"Dedda71", photoLicense:"CC BY 3.0",
+  photoSource:"https://commons.wikimedia.org/wiki/File:Giovanni_Falcone_tree2.jpg", photoPos:"50% 45%",
+  alt:"Foto vera dell’Albero Falcone a Palermo, con il tronco coperto di biglietti e messaggi di memoria",
   pos:{x:30,y:66},
   cine:[
     ["Guida","Siamo a Palermo, in via Notarbartolo. Davanti a noi c'è un albero speciale."],
@@ -1183,8 +1185,10 @@ var STAGES = [
     remember:"Da ricordare: la mafia si combatte anche ricordando chi l'ha sfidata."}]
 },
 {
-  id:"capaci", num:2, place:"Capaci", where:"Autostrada A29, vicino a Palermo", img:"img2.webp",
-  alt:"La classe in silenzio davanti al memoriale di Capaci, con l'autostrada e il mare sullo sfondo",
+  id:"capaci", num:2, place:"Capaci", where:"Autostrada A29, vicino a Palermo", img:"https://commons.wikimedia.org/wiki/Special:FilePath/Capaci_(Palermo)_Monumento_a_Falcone,_alla_moglie_e_alla_scorta_-_panoramio.jpg?width=1280",
+  photoCaption:"Foto vera: la stele di Capaci con i nomi delle cinque vittime del 23 maggio 1992", photoCredit:"Lamberto Zannotti", photoLicense:"CC BY-SA 3.0",
+  photoSource:"https://commons.wikimedia.org/wiki/File:Capaci_(Palermo)_Monumento_a_Falcone,_alla_moglie_e_alla_scorta_-_panoramio.jpg", photoPos:"50% 40%",
+  alt:"Foto vera della stele commemorativa di Capaci accanto all’autostrada A29, con i nomi delle vittime",
   pos:{x:16,y:44},
   cine:[
     ["Guida","Il pullman esce da Palermo. Questa è l'autostrada verso l'aeroporto."],
@@ -1223,8 +1227,10 @@ var STAGES = [
     remember:"Da ricordare: Falcone diceva che la mafia è un fenomeno umano e, come tutti i fenomeni umani, avrà una fine."}]
 },
 {
-  id:"damelio", num:3, place:"Via D'Amelio", where:"Palermo", img:"img3.webp",
-  alt:"Studenti in una strada residenziale di Palermo davanti a un luogo di memoria",
+  id:"damelio", num:3, place:"Via D'Amelio", where:"Palermo", img:"https://commons.wikimedia.org/wiki/Special:FilePath/Paolo_Borsellino_tree.jpg?width=1280",
+  photoCaption:"Foto vera: l’albero della memoria in via D’Amelio, nel punto dell’attentato a Paolo Borsellino", photoCredit:"Dedda71", photoLicense:"CC BY 3.0",
+  photoSource:"https://commons.wikimedia.org/wiki/File:Paolo_Borsellino_tree.jpg", photoPos:"50% 55%",
+  alt:"Foto vera dell’albero della memoria in via D’Amelio a Palermo, con fiori, nastri e messaggi",
   pos:{x:44,y:78},
   cine:[
     ["Guida","Torniamo a Palermo, in una strada normale, tra le case della gente."],
@@ -1263,8 +1269,10 @@ var STAGES = [
     remember:"Da ricordare: «Chi ha paura muore ogni giorno, chi non ha paura muore una volta sola.»"}]
 },
 {
-  id:"cinisi", num:4, place:"Cinisi · Radio Aut", where:"Cinisi, vicino a Palermo", img:"img4.webp",
-  alt:"Uno studente entra in un piccolo studio radiofonico siciliano degli anni Settanta",
+  id:"cinisi", num:4, place:"Cinisi · Radio Aut", where:"Cinisi, vicino a Palermo", img:"https://commons.wikimedia.org/wiki/Special:FilePath/Cento_passi_a_Cinisi.jpg?width=1280",
+  photoCaption:"Foto vera: i Cento passi a Cinisi, tra Casa Impastato e l’ex casa Badalamenti", photoCredit:"Davide Mauro", photoLicense:"CC BY-SA 4.0",
+  photoSource:"https://commons.wikimedia.org/wiki/File:Cento_passi_a_Cinisi.jpg", photoPos:"50% 62%",
+  alt:"Foto vera dei Cento passi a Cinisi, con le targhe sul marciapiede tra Casa Impastato e l’ex casa Badalamenti",
   pos:{x:12,y:74},
   cine:[
     ["Guida","Lasciamo Palermo e andiamo a Cinisi, un paese vicino al mare."],
@@ -1303,8 +1311,10 @@ var STAGES = [
     remember:"Da ricordare: la mafia si combatte anche parlando, senza restare in silenzio."}]
 },
 {
-  id:"aula", num:5, place:"Aula bunker Ucciardone", where:"Palermo · Il Maxiprocesso", img:"img5.webp",
-  alt:"L'interno dell'aula bunker con le grandi gabbie del Maxiprocesso",
+  id:"aula", num:5, place:"Aula bunker Ucciardone", where:"Palermo · Il Maxiprocesso", img:"https://commons.wikimedia.org/wiki/Special:FilePath/Aula_Bunker_Ucciardone_Maggio_2018.jpg?width=1280",
+  photoCaption:"Foto vera: l’aula bunker dell’Ucciardone nel maggio 2018, durante una commemorazione con gli studenti", photoCredit:"Collaboratore Fondazione Giovanni Falcone", photoLicense:"CC BY-SA 4.0",
+  photoSource:"https://commons.wikimedia.org/wiki/File:Aula_Bunker_Ucciardone_Maggio_2018.jpg", photoPos:"50% 50%",
+  alt:"Foto vera dell’interno dell’aula bunker dell’Ucciardone, piena di studenti durante una commemorazione",
   pos:{x:40,y:52},
   cine:[
     ["Guida","Entriamo nell'aula bunker dell'Ucciardone, il carcere di Palermo."],
@@ -1348,8 +1358,10 @@ var STAGES = [
   ]
 },
 {
-  id:"brenta", num:6, place:"Fiume Brenta, Veneto", where:"Riviera del Brenta · vicino a Cittadella", img:"img6.webp",
-  alt:"La classe sul ponte guarda il fiume Brenta e le ville venete al tramonto",
+  id:"brenta", num:6, place:"Fiume Brenta, Veneto", where:"Riviera del Brenta · vicino a Cittadella", img:"https://commons.wikimedia.org/wiki/Special:FilePath/Villa_Brentakanaal.jpg?width=1280",
+  photoCaption:"Foto vera: una villa sulla Riviera del Brenta, vista dall’altra sponda del canale", photoCredit:"Mhwater at Dutch Wikipedia", photoLicense:"CC BY-SA 3.0",
+  photoSource:"https://commons.wikimedia.org/wiki/File:Villa_Brentakanaal.jpg", photoPos:"50% 68%",
+  alt:"Foto vera di una villa veneta sulla Riviera del Brenta, con giardino, alberi e canale in primo piano",
   pos:{x:78,y:26},
   cine:[
     ["Guida","La gita finisce, si torna a casa. Ma c'è un'ultima tappa, in Veneto."],
@@ -1399,32 +1411,32 @@ var FINALE = {
     ["Tu","Un diario pieno di note e di prove. E una promessa: ricordare, e non restare in silenzio."]
   ],
   quiz:[
-    {stage:"Capaci · Via D’Amelio",img:"img2.webp",alt:"Memoriale di Capaci",q:"In che anno furono uccisi Falcone e Borsellino?",
+    {stage:"Capaci · Via D’Amelio",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Capaci_(Palermo)_Monumento_a_Falcone,_alla_moglie_e_alla_scorta_-_panoramio.jpg?width=1280",alt:"Foto vera della stele di Capaci con i nomi delle vittime",credit:"Lamberto Zannotti",license:"CC BY-SA 3.0",source:"https://commons.wikimedia.org/wiki/File:Capaci_(Palermo)_Monumento_a_Falcone,_alla_moglie_e_alla_scorta_-_panoramio.jpg",pos:"50% 40%",q:"In che anno furono uccisi Falcone e Borsellino?",
      options:[{t:"1992",ok:true,why:"Giusto: Capaci il 23 maggio 1992, via D'Amelio il 19 luglio 1992."},
               {t:"1993",ok:false,why:"Trabocchetto: nel 1993 fu arrestato Riina. Falcone e Borsellino morirono nel 1992, a 57 giorni di distanza."},
               {t:"1978",ok:false,why:"Il 1978 è l'anno dell'uccisione di Peppino Impastato. Falcone e Borsellino morirono nel 1992."},
               {t:"1990",ok:false,why:"Nel 1990 il Maxiprocesso non era ancora arrivato alla conferma definitiva in Cassazione, giunta nel gennaio 1992. Le stragi furono pochi mesi dopo, nel 1992."}]},
-    {stage:"Aula bunker Ucciardone",img:"img5.webp",alt:"Aula bunker del Maxiprocesso",q:"Chi rivelò a Falcone che Cosa Nostra è comandata dalla Cupola?",
+    {stage:"Aula bunker Ucciardone",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Aula_Bunker_Ucciardone_Maggio_2018.jpg?width=1280",alt:"Foto vera dell’aula bunker dell’Ucciardone nel maggio 2018",credit:"Collaboratore Fondazione Giovanni Falcone",license:"CC BY-SA 4.0",source:"https://commons.wikimedia.org/wiki/File:Aula_Bunker_Ucciardone_Maggio_2018.jpg",pos:"50% 50%",q:"Chi rivelò a Falcone che Cosa Nostra è comandata dalla Cupola?",
      options:[{t:"Tommaso Buscetta, il pentito",ok:true,why:"Esatto: Buscetta, primo grande collaboratore di giustizia, dal 1984."},
               {t:"Totò Riina",ok:false,why:"Riina era il capo dei Corleonesi e ordinò le stragi: non collaborò mai. Fu Buscetta a parlare."},
               {t:"Peppino Impastato",ok:false,why:"Impastato denunciava la mafia da Radio Aut e fu ucciso nel 1978. A rivelare la Cupola fu Buscetta."},
               {t:"Giovanni Falcone stesso, inventandola",ok:false,why:"Falcone non inventò la Cupola: raccolse e verificò le rivelazioni di Buscetta, trasformandole in prove per il Maxiprocesso."}]},
-    {stage:"Cinisi · Radio Aut",img:"img4.webp",alt:"Sede di Radio Aut a Cinisi",q:"Come combatteva Peppino Impastato la mafia?",
+    {stage:"Cinisi · Radio Aut",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Cento_passi_a_Cinisi.jpg?width=1280",alt:"Foto vera dei Cento passi a Cinisi, tra Casa Impastato e l’ex casa Badalamenti",credit:"Davide Mauro",license:"CC BY-SA 4.0",source:"https://commons.wikimedia.org/wiki/File:Cento_passi_a_Cinisi.jpg",pos:"50% 62%",q:"Come combatteva Peppino Impastato la mafia?",
      options:[{t:"Con Radio Aut: parole, ironia e denunce pubbliche",ok:true,why:"Giusto: rompeva il silenzio facendo nomi e cognomi in diretta."},
               {t:"Da magistrato, con i processi",ok:false,why:"I magistrati erano Falcone e Borsellino. Peppino era un giovane attivista con una radio."},
               {t:"Nascondendosi in un altro paese",ok:false,why:"Al contrario: restò a Cinisi e parlò in pubblico, sfidando il boss Badalamenti."},
               {t:"Solo con volantini anonimi, senza mai esporsi",ok:false,why:"Usava anche volantini e iniziative pubbliche, ma la sua forza era esporsi con nome e voce a Radio Aut, rompendo il silenzio."}]},
-    {stage:"Capaci",img:"img2.webp",alt:"Autostrada e memoriale di Capaci",q:"Chi ordinò le stragi di Capaci e via D'Amelio?",
+    {stage:"Capaci",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Capaci_(Palermo)_Monumento_a_Falcone,_alla_moglie_e_alla_scorta_-_panoramio.jpg?width=1280",alt:"Foto vera della stele di Capaci accanto all’autostrada A29",credit:"Lamberto Zannotti",license:"CC BY-SA 3.0",source:"https://commons.wikimedia.org/wiki/File:Capaci_(Palermo)_Monumento_a_Falcone,_alla_moglie_e_alla_scorta_-_panoramio.jpg",pos:"50% 40%",q:"Chi ordinò le stragi di Capaci e via D'Amelio?",
      options:[{t:"Totò Riina, capo dei Corleonesi",ok:true,why:"Esatto: Riina voleva fermare i magistrati e intimidire lo Stato. Fu arrestato nel 1993."},
               {t:"Felice Maniero",ok:false,why:"Maniero guidava la Mala del Brenta in Veneto. Le stragi del 1992 furono ordinate da Riina."},
               {t:"Tommaso Buscetta",ok:false,why:"Buscetta collaborava con Falcone dal 1984. A ordinare le stragi fu Riina."},
               {t:"Gaetano Badalamenti",ok:false,why:"Badalamenti era il boss di Cinisi legato alla morte di Impastato, ma nel 1992 era in carcere negli Stati Uniti: le stragi furono volute da Riina e dai Corleonesi."}]},
-    {stage:"Fiume Brenta, Veneto",img:"img6.webp",alt:"Fiume Brenta e villa veneta",q:"Cosa dimostra la storia della Mala del Brenta?",
+    {stage:"Fiume Brenta, Veneto",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Villa_Brentakanaal.jpg?width=1280",alt:"Foto vera di una villa sulla Riviera del Brenta",credit:"Mhwater at Dutch Wikipedia",license:"CC BY-SA 3.0",source:"https://commons.wikimedia.org/wiki/File:Villa_Brentakanaal.jpg",pos:"50% 68%",q:"Cosa dimostra la storia della Mala del Brenta?",
      options:[{t:"Che la criminalità organizzata è esistita anche in Veneto, vicino a Cittadella",ok:true,why:"Giusto: la banda di Felice Maniero agiva sulla Riviera del Brenta."},
               {t:"Che la mafia esiste solo in Sicilia",ok:false,why:"È il contrario: la Mala del Brenta dimostra che il fenomeno riguarda anche il Nord."},
               {t:"Che in Veneto non serve parlare di legalità",ok:false,why:"Al contrario: proprio perché è successo vicino a casa, la legalità ci riguarda da vicino."},
               {t:"Che era solo una banda di ladri senza organizzazione",ok:false,why:"La Mala del Brenta era un’organizzazione criminale strutturata, con rapine, sequestri, droga e omicidi: per questo va studiata seriamente."}]},
-    {stage:"Albero Falcone",img:"img1.webp",alt:"Albero Falcone con biglietti e fiori",q:"Qual è il messaggio dell'Albero Falcone?",
+    {stage:"Albero Falcone",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni_Falcone_tree2.jpg?width=1280",alt:"Foto vera dell’Albero Falcone con biglietti e messaggi",credit:"Dedda71",license:"CC BY 3.0",source:"https://commons.wikimedia.org/wiki/File:Giovanni_Falcone_tree2.jpg",pos:"50% 45%",q:"Qual è il messaggio dell'Albero Falcone?",
      options:[{t:"Ricordare chi ha combattuto la mafia è un modo per dire no alla mafia",ok:true,why:"Esatto: memoria, legalità e coraggio di parlare sono le armi dei cittadini."},
               {t:"Che è meglio dimenticare e non pensarci",ok:false,why:"No: i biglietti sull'albero dicono l'opposto. Ricordare è resistere."},
               {t:"Che la mafia è già sconfitta per sempre",ok:false,why:"La mafia è stata indebolita, ma la lotta continua: per questo la memoria è importante."},
@@ -5037,11 +5049,13 @@ function miniCardHtml(card,s){
      Il testo completo della scheda resta nel diario di bordo. */
   var art = PORTRAITS[card.name]
     ? '<canvas data-portrait="'+esc(card.name)+'" width="120" height="120" role="img" aria-label="Ritratto pixel art di '+esc(card.name)+'"></canvas>'
-    : '<img src="'+esc(s.img)+'" alt="'+esc(s.alt)+'" loading="lazy" decoding="async">';
+    : '<img src="'+esc(s.img)+'" alt="'+esc(s.alt)+'" style="object-position:'+esc(s.photoPos)+'" loading="lazy" decoding="async">';
+  var credit = PORTRAITS[card.name] ? '' :
+    '<div class="mini-photo-credit">'+photoCreditHtml(s.photoCredit,s.photoLicense,s.photoSource)+'</div>';
   return '<article class="mini-card">'+art+'<div class="mini-body">'+
     '<span class="kicker">'+esc(card.kind)+'</span><h4>'+esc(card.name)+'</h4>'+
     '<div class="mini-years">'+esc(card.years)+'</div>'+
-    '<p class="mini-text">'+esc(card.text)+'</p></div></article>';
+    '<p class="mini-text">'+esc(card.text)+'</p>'+credit+'</div></article>';
 }
 function renderUnlock(i,pts,stars){
   /* scheda luogo/personaggio in pannello piccolo centrale, come la
@@ -5117,11 +5131,14 @@ function markDiaryNew(){
 function diaryCardHtml(card,s){
   var art = PORTRAITS[card.name]
     ? '<canvas data-portrait="'+esc(card.name)+'" width="120" height="120" role="img" aria-label="Ritratto pixel art di '+esc(card.name)+'"></canvas>'
-    : '<img src="'+esc(s.img)+'" alt="'+esc(s.alt)+'" loading="lazy" decoding="async">';
+    : '<img src="'+esc(s.img)+'" alt="'+esc(s.alt)+'" style="object-position:'+esc(s.photoPos)+'" loading="lazy" decoding="async">';
   return '<div class="diary-card"><div class="diary-card-head">'+art+
     '<div><div class="dc-name">'+esc(card.name)+'</div>'+
     '<div class="dc-years">'+esc(card.years)+' · '+esc(card.kind)+'</div></div></div>'+
     '<p>'+esc(card.text)+'</p><div class="diary-quote">“'+esc(card.remember)+'”</div></div>';
+}
+function photoCreditHtml(credit,license,source){
+  return 'Foto: '+esc(credit)+' · '+esc(license)+' · <a href="'+esc(source)+'" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>';
 }
 function diaryPageHtml(idx){
   var pg=diaryPages()[idx] || {type:"cover"};
@@ -5162,7 +5179,8 @@ function diaryPageHtml(idx){
   var s=STAGES[pg.stage];
   var notes=(state.notes[s.id]||[]).slice().sort(function(a,b){return a-b;});
   var head='<div class="diary-kicker">TAPPA '+s.num+' DI 6 · '+esc(s.where.toUpperCase())+'</div>'+
-    '<h2>'+esc(s.place)+'</h2><img class="diary-photo" src="'+esc(s.img)+'" alt="'+esc(s.place)+'" loading="lazy" decoding="async">';
+    '<h2>'+esc(s.place)+'</h2><img class="diary-photo" src="'+esc(s.img)+'" alt="'+esc(s.alt)+'" style="object-position:'+esc(s.photoPos)+'" loading="lazy" decoding="async">'+
+    '<p class="photo-credit">'+esc(s.photoCaption)+'<br>'+photoCreditHtml(s.photoCredit,s.photoLicense,s.photoSource)+'</p>';
   if(pg.type==="blank"){
     return head+'<p class="diary-blank-page">Pagina ancora bianca… Cammina nella scena di '+esc(s.place)+
       ': le note delle prove che raccogli si scriveranno qui da sole, una pagina per prova.</p>'+
@@ -5321,7 +5339,8 @@ function showQuizPanel(qi,score){
     '<button type="button" class="quiz-diary-btn" id="btn-q-diary">✎ Diario</button></div>'+
     '<div class="quiz-progress" role="img" aria-label="Domanda '+(qi+1)+' di '+FINALE.quiz.length+'">'+
     segments+'<span>'+(qi+1)+'/'+FINALE.quiz.length+'</span></div>'+
-    '<figure class="quiz-photo"><img src="'+esc(item.img)+'" alt="'+esc(item.alt)+'" loading="lazy" decoding="async"><figcaption>'+esc(item.stage)+'</figcaption></figure>'+
+    '<figure class="quiz-photo"><img src="'+esc(item.img)+'" alt="'+esc(item.alt)+'" style="object-position:'+esc(item.pos)+'" loading="lazy" decoding="async"><figcaption>'+esc(item.stage)+
+    '<span class="quiz-credit">'+photoCreditHtml(item.credit,item.license,item.source)+'</span></figcaption></figure>'+
     '<span class="quiz-speed" id="quiz-speed">⚡ Bonus velocità: +5 entro 20s · +3 entro 40s</span>'+
     '<h3>'+esc(item.q)+'</h3>'+
     '<div class="opts">'+options.map(function(o,oi){
