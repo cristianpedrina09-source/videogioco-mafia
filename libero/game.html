@@ -1071,6 +1071,35 @@ html,body,*,*::before,*::after{
 .gamebox,.gamebox canvas,button,a,.side-tab{touch-action:manipulation}
 ::selection{background:transparent;color:inherit}
 ::-moz-selection{background:transparent;color:inherit}
+
+/* ===== HUD COMPATTO E LINGUETTE SOTTILI =====
+   Pausa, Prove e Verita' piccoli in alto; Prossima tappa piccola in
+   basso a destra. Prove/Diario restano strisce sottili sui bordi,
+   fuori dal centro della scena, per non intralciare tocchi e clic. */
+.game-hud{top:6px;left:6px;right:6px;bottom:6px;gap:5px;flex-wrap:nowrap;align-items:flex-start}
+.game-hud>span.chip:first-of-type{display:none}
+.game-hud .chip{border-width:2px;border-radius:4px;padding:3px 6px;
+  font-size:.42rem;line-height:1.35;box-shadow:2px 2px 0 rgba(0,0,0,.55);white-space:nowrap}
+.game-hud .pause-chip{width:22px;height:22px;min-height:22px;border-width:2px;gap:3px;
+  box-shadow:2px 2px 0 rgba(0,0,0,.55)}
+.game-hud .pause-chip .pause-bar{width:3px;height:9px}
+.game-hud .next-chip,.game-hud .gold-chip{position:absolute;right:0;bottom:0;
+  min-height:28px;padding:5px 8px;font-size:.42rem;line-height:1.35;pointer-events:auto}
+#prove-tab{right:-18px;width:18px;height:64px;min-height:64px;padding:5px 0;
+  border-width:2px;border-left:none;border-radius:0 5px 5px 0;gap:3px;opacity:.72;
+  box-shadow:2px 2px 0 rgba(0,0,0,.30)}
+#prove-tab:hover,#prove-tab:focus-visible,#prove-wrap.open #prove-tab{opacity:1}
+.prove-tab-arrow{font-size:.52rem}
+.prove-tab-label{font-size:.40rem;letter-spacing:.10em}
+#diary-tab{width:18px;height:52px;min-height:52px;border-width:2px;border-right:none;
+  border-radius:5px 0 0 5px;font-size:.52rem;opacity:.42;box-shadow:-2px 2px 0 rgba(0,0,0,.30)}
+#diary-tab:hover,#diary-tab:focus-visible{width:24px;opacity:1}
+#diary-tab.has-new{opacity:.78}
+@media(max-width:640px){
+  .game-hud .chip{font-size:.40rem;padding:3px 5px}
+  #prove-tab{right:-18px;width:18px;height:60px;min-height:60px}
+  #diary-tab{height:50px;min-height:50px}
+}
 </style>
 </head>
 <body>
@@ -3332,14 +3361,16 @@ var SCENES = {
     draw:function(ctx,cam,t){
       if(game && game.insideRadio){ drawRadioInterior(ctx,cam,t); return; }
       drawSky(ctx,cam,t,["#5fa8cf","#86c4e0","#aedcf0","#d8f0f8"]);
+      /* Cinisi paese: case basse separate, tetti in tegole e finestre
+         normali. Radio Aut e' una casa bassa riconoscibile, non un
+         palazzo largo con banda rossa. */
       streetRow(ctx,cam,[
-        [-60,240,122,"#e8cf9f","#b89a6e",{doorAt:1,shutter:"#3e7d6b",roof:"#b3552e"}],
-        [180,240,132,"#f0deb8","#c2a878",{doorAt:2,shutter:"#7a4a3a",roof:"#a84a34"}],
-        /* la sede di Radio Aut: un unico edificio largo, porta e
-           insegna a sinistra, volantino sul muro al centro, studio
-           con microfono sul tavolo in vetrina a destra */
-        [420,720,138,"#fff3d6","#c23b2e",{doorAt:1,shutter:"#c23b2e",roof:"#8a2e24"}],
-        [1140,260,124,"#e8cf9f","#b89a6e",{doorAt:2,shutter:"#3e7d6b",roof:"#b3552e"}]
+        [-60,240,112,"#e8cf9f","#a8895e",{doorAt:1,shutter:"#3e7d6b",roof:"#b3552e"}],
+        [180,240,120,"#f0deb8","#b89a6e",{doorAt:2,shutter:"#7a4a3a",roof:"#a84a34"}],
+        [420,360,126,"#fff3d6","#a8895e",{doorAt:1,shutter:"#3e7d6b",roof:"#a84a34"}],
+        [780,180,114,"#ecd7ae","#b89a6e",{doorAt:1,shutter:"#7a4a3a",roof:"#b3552e"}],
+        [960,180,122,"#e8cf9f","#a8895e",{doorAt:2,shutter:"#3e7d6b",roof:"#a84a34"}],
+        [1140,260,116,"#f0deb8","#b89a6e",{doorAt:1,shutter:"#7a4a3a",roof:"#b3552e"}]
       ]);
       /* antenna radio che lampeggia sul tetto della sede */
       R(ctx,558-cam,2,5,48,"#2e3442"); R(ctx,520-cam,14,82,4,"#2e3442"); R(ctx,532-cam,26,58,4,"#2e3442");
@@ -3348,19 +3379,18 @@ var SCENES = {
       if(Math.floor(t*2)%2===0){ R(ctx,557-cam,1,7,7,"#e04a3a");
         ctx.strokeStyle="rgba(224,74,58,.65)"; ctx.lineWidth=2;
         ctx.beginPath(); ctx.arc(560-cam,5,10+Math.round((t*14)%8),0,Math.PI*2); ctx.stroke(); }
-      /* insegna sulla facciata, sopra la porta della sede */
-      R(ctx,470-cam,48,184,40,"#141a28"); R(ctx,474-cam,52,176,32,"#c23b2e");
-      ctx.fillStyle="#fff"; ctx.font="bold 25px 'Courier New',monospace"; ctx.textAlign="center";
-      ctx.fillText("RADIO AUT",562-cam,77); ctx.textAlign="left";
-      R(ctx,420-cam,88,720,7,"#c23b2e"); /* fascia rossa: sede protagonista */
-      /* murales Peppino, coraggioso non triste */
-      R(ctx,636-cam,96,150,58,"#f6eeda"); R(ctx,636-cam,96,150,8,"#141a28");
-      ctx.fillStyle="#141a28"; ctx.font="bold 15px 'Courier New',monospace"; ctx.textAlign="center";
-      ctx.fillText("PEPPINO",711-cam,122);
-      ctx.fillStyle="#c23b2e"; ctx.font="bold 9px 'Courier New',monospace";
-      ctx.fillText("LA VOCE LIBERA",711-cam,138); ctx.fillText("DI CINISI",711-cam,149); ctx.textAlign="left";
-      R(ctx,652-cam,126,18,22,"#f2c49b"); R(ctx,652-cam,126,18,6,"#2e2620"); /* volto murales */
-      R(ctx,650-cam,148,22,6,"#2e5a8a");
+      /* insegna piccola sulla facciata, sopra la porta della sede */
+      R(ctx,462-cam,58,150,32,"#141a28"); R(ctx,465-cam,61,144,26,"#c23b2e");
+      ctx.fillStyle="#fff"; ctx.font="bold 20px 'Courier New',monospace"; ctx.textAlign="center";
+      ctx.fillText("RADIO AUT",537-cam,80); ctx.textAlign="left";
+      /* murales Peppino sulla casa Radio Aut, dentro la sua facciata */
+      R(ctx,618-cam,98,142,56,"#f6eeda"); R(ctx,618-cam,98,142,7,"#141a28");
+      ctx.fillStyle="#141a28"; ctx.font="bold 14px 'Courier New',monospace"; ctx.textAlign="center";
+      ctx.fillText("PEPPINO",702-cam,123);
+      ctx.fillStyle="#c23b2e"; ctx.font="bold 8px 'Courier New',monospace";
+      ctx.fillText("LA VOCE LIBERA",702-cam,138); ctx.fillText("DI CINISI",702-cam,149); ctx.textAlign="left";
+      R(ctx,632-cam,126,17,21,"#f2c49b"); R(ctx,632-cam,126,17,6,"#2e2620"); /* volto murales */
+      R(ctx,630-cam,147,21,6,"#2e5a8a");
       /* targa accanto alla porta */
       R(ctx,606-cam,126,42,28,"#2e3442"); R(ctx,609-cam,129,36,22,"#f2c94c");
       ctx.fillStyle="#141a28"; ctx.font="bold 7px 'Courier New',monospace"; ctx.textAlign="center";
@@ -3374,13 +3404,14 @@ var SCENES = {
       /* volantini attaccati al muro della sede */
       drawFlyer(ctx,780-cam,140,t,true);
       drawFlyer(ctx,828-cam,146,t,false); drawFlyer(ctx,874-cam,140,t,true);
-      /* finestre normali della sede, proporzionate alla facciata:
-         il tavolo radio sta dentro, non in strada */
-      [938,1018].forEach(function(wx){
-        R(ctx,wx-cam,104,56,52,"#5a3a24"); R(ctx,wx+4-cam,108,48,44,"#f2c96b");
-        R(ctx,wx+4-cam,108,12,44,"#f6eeda"); R(ctx,wx+40-cam,108,12,44,"#efe2c8");
-        R(ctx,wx+26-cam,108,4,44,"#5a3a24"); R(ctx,wx+4-cam,128,48,4,"#5a3a24");
-        R(ctx,wx-3-cam,156,62,5,"#9aa0a8"); /* davanzale */
+      /* finestre normali delle case vicine, stessa scala delle altre:
+         niente vetrate gialle enormi sulla facciata */
+      [846,1026].forEach(function(wx){
+        R(ctx,wx-cam,104,30,36,"#5a3a24"); R(ctx,wx+3-cam,107,24,30,"#9fd0e4");
+        R(ctx,wx+3-cam,107,6,30,"#f6eeda"); R(ctx,wx+21-cam,107,6,30,"#efe2c8");
+        R(ctx,wx+14-cam,107,3,30,"#5a3a24"); R(ctx,wx+3-cam,121,24,3,"#5a3a24");
+        R(ctx,wx-8-cam,104,6,36,"#3e7d6b"); R(ctx,wx+32-cam,104,6,36,"#3e7d6b");
+        R(ctx,wx-3-cam,140,36,4,"#e8e2d2"); /* davanzale */
       });
       /* piccola spia ON AIR accanto alla porta, non una vetrina */
       R(ctx,504-cam,100,34,13,"#141a28");
@@ -5106,7 +5137,7 @@ function renderUnlock(i,pts,stars){
   document.getElementById("btn-stay").addEventListener("click",function(){
     hideScenePanel();
     revealNextStageChip();
-    startDialogue([["Guida","Resta pure a guardare la scena: quando vuoi avanzare, premi PROSSIMA TAPPA in alto. La trovi anche nel menu, nella pausa e in Prove e info."]]);
+    startDialogue([["Guida","Resta pure a guardare la scena: quando vuoi avanzare, premi PROSSIMA TAPPA in basso a destra. La trovi anche nel menu, nella pausa e in Prove e info."]]);
   });
 }
 
