@@ -870,7 +870,7 @@ html,body{overflow-x:clip}
 }
 
 /* ===== MINIGIOCHI DIVERSI PER TAPPA =====
-   Ogni prova si sblocca giocando, non solo cliccando ESAMINA:
+   Ogni prova si sblocca giocando, non solo toccando gli oggetti:
    Albero = scegli il biglietto, Capaci = linea del tempo,
    Via D'Amelio = domande ai testimoni, Cinisi = radio in diretta,
    Aula bunker = abbina prove e personaggi, Brenta = mappa vicino
@@ -1049,6 +1049,15 @@ button.menu-next .menu-next-go{float:right;font-family:"Press Start 2P",monospac
 .diary-brief b{color:var(--teal)}
 
 
+
+/* ===== SCENA GRANDE, NIENTE JOYSTICK/ESAMINA =====
+   Tocca dove andare, tocca oggetto/personaggio per esaminare.
+   Nessun fullscreen forzato: scena massima senza deformarla. */
+#app.screen-play{max-width:none;padding:0;min-height:100dvh;justify-content:center;background:#0d1320}
+#app.screen-play .stage-head{display:none}
+#app.screen-play .gamebox{width:min(100vw,160dvh);max-width:none;aspect-ratio:16/10;margin:auto;border-left:0;border-right:0;border-radius:0}
+.controls,.dpad,.interact-btn{display:none!important}
+.gamebox canvas{touch-action:manipulation;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1823,18 +1832,7 @@ function revealNextStageChip(){
 }
 function scrollTop(){ window.scrollTo(0,0); }
 function stopCine(){ if(state.cineTimer){clearInterval(state.cineTimer);state.cineTimer=null;} }
-function controlsHtml(){
-  return '<section class="controls" aria-label="Comandi di movimento">'+
-    '<div class="dpad" role="group" aria-label="Pulsanti direzionali">'+
-      '<button type="button" class="dp-up" data-dir="up" aria-label="Cammina su sul marciapiede">▲</button>'+
-      '<button type="button" class="dp-left" data-dir="left" aria-label="Cammina a sinistra">◀</button>'+
-      '<button type="button" class="dp-mid" data-dir="stop" aria-label="Fermati">■</button>'+
-      '<button type="button" class="dp-right" data-dir="right" aria-label="Cammina a destra">▶</button>'+
-      '<button type="button" class="dp-down" data-dir="down" aria-label="Cammina giù sul marciapiede">▼</button>'+
-    '</div>'+
-    '<button type="button" class="interact-btn" id="btn-interact"><span id="interact-label">ESAMINA</span></button>'+
-  '</section>';
-}
+function controlsHtml(){ return ""; } /* niente joystick/frecce/tasto ESAMINA: tocco diretto sulla scena */
 
 /* ================= MOTORE PIXEL ART DI LATO =================
    Scena moderna vista di lato: edifici dietro, marciapiede in mezzo,
@@ -3344,7 +3342,7 @@ var SCENES = {
       R(ctx,606-cam,126,42,28,"#2e3442"); R(ctx,609-cam,129,36,22,"#f2c94c");
       ctx.fillStyle="#141a28"; ctx.font="bold 7px 'Courier New',monospace"; ctx.textAlign="center";
       ctx.fillText("RADIO",627-cam,138); ctx.fillText("AUT",627-cam,147); ctx.textAlign="left";
-      /* porta vera della sede: da qui, con ESAMINA, si entra nella radio */
+      /* porta vera della sede: da qui, toccando la porta si entra nella radio */
       R(ctx,456-cam,116,42,56,"#e8e2d2"); R(ctx,460-cam,120,34,52,"#3d2817");
       R(ctx,464-cam,124,26,48,"#6e4a2e"); R(ctx,467-cam,128,9,17,"#f2c96b"); R(ctx,479-cam,128,9,17,"#d8a24a");
       R(ctx,488-cam,148,4,4,"#f2c94c"); R(ctx,452-cam,170,50,5,"#9aa0a8");
@@ -3748,7 +3746,7 @@ function drawGround(ctx,cam,t,kind){
 /* --- piccola freccetta verso il posto da raggiungere ---
    Indica solo la prossima prova ancora da raccogliere: sopra il punto
    quando e' in vista, sul bordo girata a sinistra/destra quando e'
-   fuori scena. Niente scritte e nessun invito a premere ESAMINA:
+   fuori scena. Niente scritte e nessun tasto da premere:
    all'arrivo sparisce, ed e' il giocatore a decidere cosa fare. */
 function drawObjectiveArrow(ctx,cam,t,sc){
   if(!game || game.preview || dlg || !game.proofs.length) return;
@@ -3845,7 +3843,7 @@ function startScene(cfg){
   game = {
     canvas:canvas, ctx:ctx, box:cfg.box||null, scene:sc, sceneId:cfg.sceneId,
     x:cfg.startX||250, y:(sc.walk[0]+sc.walk[1])/2+8, dir:1, phase:0, moving:false,
-    cam:0, keys:{}, touch:{}, targetX:null, targetY:null, near:-1,
+    cam:0, keys:{}, touch:{}, targetX:null, targetY:null, near:-1, pendingExamine:-1, pendingDoor:false,
     proofs:proofX, found:cfg.found||[], onExamine:cfg.onExamine||null,
     preview:!!cfg.preview, npcs:npcs, cars:cars, raf:null, last:performance.now(), t:0, dlgShift:0, insideRadio:false, radioVisited:false, outdoorPos:null, nearDoor:false, nearExit:false
   };
@@ -3855,30 +3853,30 @@ function startScene(cfg){
   game.clampCam = clampCam;
 
   if(!cfg.preview){
-    var btn=document.getElementById("btn-interact");
-    if(btn) btn.addEventListener("click",function(){ gameInteract(); btn.blur(); });
-    Array.prototype.forEach.call(document.querySelectorAll(".dpad [data-dir]"),function(b){
-      var dir=b.getAttribute("data-dir");
-      function press(e){ e.preventDefault(); if(!game) return;
-        if(dir==="stop"){ game.touch={}; game.targetX=null; }
-        else { game.touch[dir]=true; game.targetX=null; b.classList.add("pressed"); } }
-      function release(){ if(game) delete game.touch[dir]; b.classList.remove("pressed"); b.blur(); }
-      b.addEventListener("pointerdown",press);
-      b.addEventListener("pointerup",release);
-      b.addEventListener("pointercancel",release);
-      b.addEventListener("pointerleave",release);
-      b.addEventListener("contextmenu",function(e){e.preventDefault();});
-    });
     canvas.addEventListener("pointerdown",function(e){
       if(dlg){ advanceDialogue(); return; }
       if(!game) return;
       var r=canvas.getBoundingClientRect();
       var wx=game.cam+(e.clientX-r.left)/r.width*VW;
       var wy=(e.clientY-r.top)/r.height*VH;
-      /* il tocco fa solo camminare fin li': esaminare lo decide il giocatore */
+      /* tocca dove andare; tocca oggetto/personaggio/porta per esaminare */
       var inside=game.sceneId==="cinisi"&&game.insideRadio;
-      game.targetX=Math.max(inside?405:60,Math.min(inside?875:WORLD-50,wx));
-      game.targetY=Math.max(inside?218:sc.walk[0] /* radioFloorOnly: tocco mai sulla parete */,Math.min(inside?262:sc.walk[1],wy));
+      game.pendingExamine=-1; game.pendingDoor=false;
+      var tapped=-1,best=86;
+      if(game.sceneId!=="cinisi"||inside) game.proofs.forEach(function(px,pi){ var d=Math.abs(px-wx); if(d<best){best=d;tapped=pi;} });
+      var doorX=inside?412:477;
+      if(game.sceneId==="cinisi"&&Math.abs(doorX-wx)<86){
+        game.pendingDoor=true; game.targetX=doorX;
+        game.targetY=Math.max(inside?218:sc.walk[0],Math.min(inside?262:sc.walk[1],wy));
+        if(Math.abs(game.x-doorX)<86){ game.pendingDoor=false; game.targetX=null; gameInteract(); }
+      }else if(tapped>=0){
+        game.pendingExamine=tapped; game.targetX=game.proofs[tapped];
+        game.targetY=Math.max(inside?218:sc.walk[0],Math.min(inside?262:sc.walk[1],wy));
+        if(Math.abs(game.x-game.proofs[tapped])<46){ game.pendingExamine=-1; game.targetX=null; game.near=tapped; gameInteract(); }
+      }else{
+        game.targetX=Math.max(inside?405:60,Math.min(inside?875:WORLD-50,wx));
+        game.targetY=Math.max(inside?218:sc.walk[0] /* radioFloorOnly: tocco mai sulla parete */,Math.min(inside?262:sc.walk[1],wy));
+      }
     });
   }
   function frame(now){
@@ -3928,7 +3926,7 @@ function startScene(cfg){
     if(game.keys.right||game.touch.right) mx+=1;
     if(game.keys.up||game.touch.up) my-=1;
     if(game.keys.down||game.touch.down) my+=1;
-    if(mx||my){ game.targetX=null; }
+    if(mx||my){ game.targetX=null; game.pendingExamine=-1; game.pendingDoor=false; }
     else if(game.targetX!==null){
       var dx=game.targetX-game.x, dy=(game.targetY||game.y)-game.y;
       if(Math.abs(dx)>6) mx=dx>0?1:-1;
@@ -3966,13 +3964,16 @@ function startScene(cfg){
     if(game.sceneId==="cinisi"&&game.insideRadio){ game.x=Math.max(405,Math.min(875,game.x)); game.y=Math.max(218,Math.min(262,game.y)) /* radioFloorOnly clamp */; }
     game.cam+=(game.clampCam(game.x)-game.cam)*Math.min(1,dt*5);
     /* prova vicina: dato solo interno; la piccola freccetta indica
-       solo dove andare, mai di premere ESAMINA: decide il giocatore */
+       solo dove andare, toccando l'oggetto si esamina */
     var near=-1;
     if(game.sceneId!=="cinisi" || game.insideRadio)
       game.proofs.forEach(function(px,pi){ if(Math.abs(px-game.x)<46) near=pi; });
     game.near=near;
     game.nearDoor=game.sceneId==="cinisi"&&!game.insideRadio&&Math.abs(game.x-477)<86;
     game.nearExit=game.sceneId==="cinisi"&&game.insideRadio&&Math.abs(game.x-412)<70;
+    if(game.pendingDoor&&(game.nearDoor||game.nearExit)){ game.pendingDoor=false; game.targetX=null; gameInteract(); }
+    else if(game.pendingExamine>=0&&game.near===game.pendingExamine){ game.pendingExamine=-1; game.targetX=null; gameInteract(); }
+    else if((game.pendingDoor||game.pendingExamine>=0)&&game.targetX===null&&!game.moving){ game.pendingDoor=false; game.pendingExamine=-1; }
   }
   function draw(){
     var ctx2=game.ctx, cam=Math.round(game.cam), t=game.t, sc3=game.scene;
@@ -4102,8 +4103,6 @@ function startDialogue(lines,onDone,opts){
     skip.hidden=!(opts&&opts.skip);
     skip.onclick=function(e){ e.stopPropagation(); endDialogue(); };
   }
-  var lbl=document.getElementById("interact-label");
-  if(lbl) lbl.textContent="AVANTI";
   showDialogueLine();
 }
 function showDialogueLine(){
@@ -4149,8 +4148,6 @@ function endDialogue(){
   if(box) box.classList.add("hidden-d");
   var skip=document.getElementById("dialogue-skip");
   if(skip) skip.hidden=true;
-  var lbl=document.getElementById("interact-label");
-  if(lbl) lbl.textContent="ESAMINA";
   if(done) done();
 }
 document.addEventListener("click",function(e){
@@ -4392,9 +4389,9 @@ function startStage(i){
     startDialogue(lines,function(){
       state.seenIntro[s.id]=true;
       startDialogue([
-        ["Guida","Tutorial rapido: frecce a sinistra per camminare (o WASD). La strada scorre mentre ti muovi."],
+        ["Guida","Tutorial rapido: tocca dove vuoi andare. La strada scorre mentre ti muovi. Su computer puoi usare anche WASD o le frecce."],
         ["Tu","E come indago?"],
-        ["Guida","Una piccola freccetta dorata ti indica l'oggetto da esaminare: biglietti sull'albero, targa sul palazzo, guida sul marciapiede. Quando arrivi, premi ESAMINA a destra (o il tasto E). Nelle strade ci sono anche easter egg da scoprire: piccioni che volano via, finestre, dettagli nascosti. Le note e gli approfondimenti vanno nel diario: aprilo con la piccola freccetta ◀ sul bordo destro."],
+        ["Guida","Una piccola freccetta dorata ti indica l'oggetto da esaminare: biglietti sull'albero, targa sul palazzo, guida sul marciapiede. Tocca direttamente l'oggetto o il personaggio per esaminarlo: ci andrai vicino da solo. Nelle strade ci sono anche easter egg da scoprire: piccioni che volano via, finestre, dettagli nascosti. Le note e gli approfondimenti vanno nel diario: aprilo con la piccola freccetta ◀ sul bordo destro."],
         ["Guida","Ogni tappa ha un minigioco diverso: qui scegli il biglietto giusto, poi linea del tempo, testimoni, radio, processo e mappa. Sblocca 3 prove giocando, poi ricostruisci i fatti. Buona indagine!"]
       ],function(){
         state.tutorialDone=true;
@@ -4425,9 +4422,8 @@ function renderInvestigation(i){
   stopCine(); updateHud();
   app.className="wrap screen-play";
   var s=STAGES[i];
-  /* Scena che scorre nel suo riquadro, comandi sotto (frecce a sinistra,
-     ESAMINA a destra), prove/info/ricostruzione in pannelli sopra la
-     scena, diario sulla freccetta a destra. */
+  /* Scena grande a schermata di gioco, tocco diretto, prove/info in
+     pannelli sopra la scena, diario e Prove sulle linguette laterali. */
   app.innerHTML =
   '<div class="stage-head"><span class="kicker">Tappa '+s.num+' di 6 · '+esc(s.where)+'</span>'+
   '<h2>'+esc(s.place)+'</h2><p>'+esc(s.teach)+'</p></div>'+
