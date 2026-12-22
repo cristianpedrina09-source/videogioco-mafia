@@ -2631,6 +2631,12 @@ function drawForeground(ctx,cam,t,sceneId,onlyId){
     for(var mx2=0;mx2<5;mx2++) ctx.fillRect(1023+mx2*7-cam,184,4,8);
     R(ctx,1102-cam,182,30,14,"#2e3442");                /* cuffie */
     R(ctx,1106-cam,178,22,6,"#141a28");
+    R(ctx,1068-cam,188,34,7,"#f6eeda");                 /* fogli della diretta */
+    ctx.fillStyle="#4a5262"; ctx.fillRect(1072-cam,190,24,2); ctx.fillRect(1072-cam,193,18,2);
+    if(Math.floor(t*1.6)%2===0) R(ctx,1118-cam,164,12,12,"#e04a3a"); /* spia ON AIR sul tavolo */
+    R(ctx,1114-cam,176,20,5,"#141a28");
+    R(ctx,1048-cam,206,34,6,"#5a3d26"); R(ctx,1052-cam,212,6,20,"#3d2817"); R(ctx,1072-cam,212,6,20,"#3d2817"); /* sedia */
+    ctx.strokeStyle="#141a28"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(1077-cam,196); ctx.quadraticCurveTo(1096-cam,214,1128-cam,204); ctx.stroke(); /* cavo */
     }
     if(item("scooter")) scooter(ctx,1246-cam,234,"#e0a32e");
     if(item("flyer")){
@@ -2722,33 +2728,46 @@ var SCENES = {
     draw:function(ctx,cam,t){
       drawSky(ctx,cam,t,["#5fa8cf","#86c4e0","#aedcf0","#d8f0f8"]);
       streetRow(ctx,cam,[
-        [-60,240,150,"#e6d3ac","#b89a6e",{doorAt:1,balcony:true,shutter:"#5a6b8a",roof:"#b3552e"}],
-        [180,240,142,"#f0e2c2","#c2a878",{balcony:true,shutter:"#5a6b8a",roof:"#a84a34",shop:{name:"PIZZERIA",bg:"#c23b2e",fg:"#ffffff"}}],
+        [-60,240,122,"#e8cf9f","#b89a6e",{doorAt:1,shutter:"#3e7d6b",roof:"#b3552e"}],
+        [180,240,132,"#f0deb8","#c2a878",{doorAt:2,shutter:"#7a4a3a",roof:"#a84a34"}],
         /* la sede di Radio Aut: un unico edificio largo, porta e
            insegna a sinistra, volantino sul muro al centro, studio
            con microfono sul tavolo in vetrina a destra */
-        [420,720,146,"#f6ecd2","#c2a878",{doorAt:1,shutter:"#c23b2e",roof:"#a84a34"}],
-        [1140,260,150,"#e6d3ac","#b89a6e",{doorAt:2,balcony:true,shutter:"#5a6b8a",roof:"#b3552e",shop:{name:"BAR CINISI",bg:"#2e5a8a",fg:"#ffffff"}}]
+        [420,720,138,"#fff3d6","#c23b2e",{doorAt:1,shutter:"#c23b2e",roof:"#8a2e24"}],
+        [1140,260,124,"#e8cf9f","#b89a6e",{doorAt:2,shutter:"#3e7d6b",roof:"#b3552e"}]
       ]);
       /* antenna radio che lampeggia sul tetto della sede */
-      R(ctx,558-cam,6,4,42,"#2e3442");
+      R(ctx,558-cam,2,5,48,"#2e3442"); R(ctx,520-cam,14,82,4,"#2e3442"); R(ctx,532-cam,26,58,4,"#2e3442");
       ctx.strokeStyle="#2e3442"; ctx.lineWidth=2;
       ctx.beginPath(); ctx.moveTo(536-cam,20); ctx.lineTo(584-cam,20); ctx.moveTo(542-cam,32); ctx.lineTo(578-cam,32); ctx.stroke();
       if(Math.floor(t*2)%2===0){ R(ctx,557-cam,1,7,7,"#e04a3a");
         ctx.strokeStyle="rgba(224,74,58,.65)"; ctx.lineWidth=2;
         ctx.beginPath(); ctx.arc(560-cam,5,10+Math.round((t*14)%8),0,Math.PI*2); ctx.stroke(); }
       /* insegna sulla facciata, sopra la porta della sede */
-      R(ctx,496-cam,58,128,30,"#141a28"); R(ctx,499-cam,61,122,24,"#c23b2e");
-      ctx.fillStyle="#fff"; ctx.font="bold 17px 'Courier New',monospace"; ctx.textAlign="center";
-      ctx.fillText("RADIO AUT",560-cam,79); ctx.textAlign="left";
+      R(ctx,470-cam,48,184,40,"#141a28"); R(ctx,474-cam,52,176,32,"#c23b2e");
+      ctx.fillStyle="#fff"; ctx.font="bold 25px 'Courier New',monospace"; ctx.textAlign="center";
+      ctx.fillText("RADIO AUT",562-cam,77); ctx.textAlign="left";
+      R(ctx,420-cam,88,720,7,"#c23b2e"); /* fascia rossa: sede protagonista */
+      /* murales Peppino, coraggioso non triste */
+      R(ctx,636-cam,96,150,58,"#f6eeda"); R(ctx,636-cam,96,150,8,"#141a28");
+      ctx.fillStyle="#141a28"; ctx.font="bold 15px 'Courier New',monospace"; ctx.textAlign="center";
+      ctx.fillText("PEPPINO",711-cam,122);
+      ctx.fillStyle="#c23b2e"; ctx.font="bold 9px 'Courier New',monospace";
+      ctx.fillText("LA VOCE LIBERA",711-cam,138); ctx.fillText("DI CINISI",711-cam,149); ctx.textAlign="left";
+      R(ctx,652-cam,126,18,22,"#f2c49b"); R(ctx,652-cam,126,18,6,"#2e2620"); /* volto murales */
+      R(ctx,650-cam,148,22,6,"#2e5a8a");
+      /* targa accanto alla porta */
+      R(ctx,606-cam,126,42,28,"#2e3442"); R(ctx,609-cam,129,36,22,"#f2c94c");
+      ctx.fillStyle="#141a28"; ctx.font="bold 7px 'Courier New',monospace"; ctx.textAlign="center";
+      ctx.fillText("RADIO",627-cam,138); ctx.fillText("AUT",627-cam,147); ctx.textAlign="left";
       signText(ctx,300-cam,96,"CINISI","#2e5a8a","#ffffff",11);
       streetProps(ctx,cam,t,90);
       /* volantino attaccato al muro della sede */
       drawFlyer(ctx,780-cam,140,t,true);
-      drawFlyer(ctx,828-cam,146,t,false);
+      drawFlyer(ctx,828-cam,146,t,false); drawFlyer(ctx,874-cam,140,t,true);
       /* studio in vetrina: tavolo, microfono, cuffie, spia ON AIR */
-      R(ctx,1002-cam,100,156,72,"#141a28"); R(ctx,1006-cam,104,148,64,"#22364a");
-      R(ctx,1006-cam,104,148,18,"#2e4a63");
+      R(ctx,1002-cam,100,156,72,"#141a28"); R(ctx,1006-cam,104,148,64,"#5a3a24"); R(ctx,1010-cam,108,140,56,"#f2c96b");
+      R(ctx,1006-cam,104,148,18,"#8a5a34");
       R(ctx,1014-cam,108,34,10,"#9fd0e4");
       if(Math.floor(t*1.6)%2===0) R(ctx,1118-cam,108,9,9,"#e04a3a");
       ctx.fillStyle="#ff8a7a"; ctx.font="bold 8px 'Courier New',monospace";
