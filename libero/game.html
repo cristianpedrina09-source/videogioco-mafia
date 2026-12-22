@@ -3202,6 +3202,32 @@ var SCENES = {
       /* bandiera italiana */
       R(ctx,516-cam,44,4,90,"#6e7682");
       R(ctx,520-cam,46,12,26,"#2e7d4f"); R(ctx,532-cam,46,12,26,"#f6f6f6"); R(ctx,544-cam,46,12,26,"#c23b2e");
+      /* Aula bunker completa: avvocati, banco prove, pubblico */
+      [[512,"#2b3442"],[792,"#4a3a5e"]].forEach(function(av){
+        var ax=av[0]-cam;
+        R(ctx,ax,176,44,8,"#5a3d26"); R(ctx,ax+4,184,36,18,"#6e4a2e"); /* tavolo avvocato */
+        R(ctx,ax+14,148,16,16,"#e8b088"); R(ctx,ax+14,148,16,5,"#2e2620");
+        R(ctx,ax+11,164,22,14,av[1]); R(ctx,ax+19,164,6,10,"#f6f1e2"); R(ctx,ax+21,164,3,8,"#c23b2e");
+        R(ctx,ax+6,168,18,7,"#f6eeda"); R(ctx,ax+28,196,16,12,"#3d2817"); /* carte e valigetta */
+      });
+      signText(ctx,534-cam,140,"AVVOCATI","#1a2030","#f2c94c",8);
+      /* banco delle prove davanti ai giudici: documenti, foto, sigilli */
+      R(ctx,596-cam,200,150,10,"#5a3d26"); R(ctx,602-cam,210,138,16,"#6e4a2e");
+      [606,646,686].forEach(function(px2,i){
+        R(ctx,px2-cam,186,34,15,"#f6eeda"); R(ctx,px2+4-cam,189,20,3,"#4a5262");
+        R(ctx,px2+4-cam,194,26,2,"#8b93a3"); R(ctx,px2+24-cam,192,7,7,"#c23b2e");
+      });
+      signText(ctx,671-cam,196,"PROVE","#7a2e35","#ffffff",9);
+      /* pubblico seduto su panche, a destra dei giudici */
+      [150,178].forEach(function(by2,row2){
+        R(ctx,846-cam,by2+16,150,7,"#5a3d26"); R(ctx,852-cam,by2+23,6,10,"#3d2817"); R(ctx,982-cam,by2+23,6,10,"#3d2817");
+        for(var q=0;q<4;q++){ var qx=858+q*36+(row2?12:0)-cam;
+          R(ctx,qx,by2-14,15,15,["#f2c49b","#e8b088","#c98a5e"][q%3]);
+          R(ctx,qx,by2-14,15,5,["#2e2620","#6e4a2e","#14161c","#8a8f99"][q%4]);
+          R(ctx,qx-3,by2+1,21,16,["#244a5e","#7a2e35","#3e7d3a","#5a3d26"][(q+row2)%4]);
+        }
+      });
+      signText(ctx,921-cam,128,"PUBBLICO","#1a2030","#f2c94c",8);
     }},
   brenta:{ ground:"brenta", walk:[206,240], proofX:[440,720,1050], npcs:4,
     draw:function(ctx,cam,t){
@@ -3309,6 +3335,28 @@ var SCENES = {
         R(ctx,dx+122-cam,204,20,26,di%2?"#1f7a72":"#e0a32e");
         R(ctx,dx+122-cam,204,20,7,"rgba(255,255,255,.3)");
       });
+      /* Finale Pierobon completo: compagni seduti ai banchi che ascoltano */
+      [180,470,760,1050].forEach(function(dx2,di2){
+        [24,74].forEach(function(off,k){
+          var sx=dx2+off-cam;
+          R(ctx,sx,168,16,16,["#f2c49b","#e8b088","#c98a5e","#e8b088"][(di2+k)%4]);
+          R(ctx,sx,168,16,6,["#2e2620","#6e4a2e","#14161c","#c94f6d"][(di2*2+k)%4]);
+          R(ctx,sx+3,177,3,3,"#141a28"); R(ctx,sx+10,177,3,3,"#141a28");
+          R(ctx,sx-3,184,22,14,["#2e6b8a","#c94f6d","#3e7d3a","#e0a32e","#6b5a8a"][(di2+k*2)%5]);
+        });
+      });
+      /* striscione legalita' sotto la lavagna con i nomi */
+      R(ctx,452-cam,158,376,24,"#f6eeda"); R(ctx,452-cam,158,376,4,"#c23b2e"); R(ctx,452-cam,178,376,4,"#2e7d4f");
+      ctx.fillStyle="#1a2030"; ctx.textAlign="center"; ctx.font="bold 15px 'Courier New',monospace";
+      ctx.fillText("LEGALITA' E MEMORIA",640-cam,176); ctx.textAlign="left";
+      /* Cittadella fuori dalle finestre: torri e case del centro */
+      [90,1010].forEach(function(wx2){
+        R(ctx,wx2+34-cam,88,14,44,"#b89a6e"); R(ctx,wx2+31-cam,80,20,9,"#a84a34");
+        R(ctx,wx2+92-cam,96,12,36,"#c2a878"); R(ctx,wx2+89-cam,88,18,9,"#a84a34");
+        R(ctx,wx2+56-cam,112,30,20,"#e2cfa8"); R(ctx,wx2+53-cam,104,36,9,"#a84a34");
+        R(ctx,wx2+39-cam,98,5,8,"#2e4a63"); R(ctx,wx2+96-cam,104,5,8,"#2e4a63");
+      });
+      signText(ctx,165-cam,146,"CITTADELLA","#1a2030","#f2c94c",8);
     }}
 
 };
