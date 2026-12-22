@@ -2781,7 +2781,7 @@ function drawBicycle(ctx,x,y,color){
    l'oggetto resta dietro di lui. */
 function foregroundDepth(sceneId){
   return {
-    albero:[["memorial",220],["pigeons",236],["shopkeeper",216]],
+    albero:[["tree",228],["memorial",220],["pigeons",236],["shopkeeper",216]],
     capaci:[["memorial",232],["edicola",228],["signpost",234],["highway",234],["pigeons",236]],
     damelio:[["memorial",224]],
     cinisi:(game&&game.insideRadio)?[["peppino",228],["table",236]]:[["scooter",238],["flyer",300]],
@@ -2791,6 +2791,20 @@ function foregroundDepth(sceneId){
 function drawForeground(ctx,cam,t,sceneId,onlyId){
   function item(id){ return !onlyId || onlyId===id; }
   if(sceneId==="albero"){
+    if(item("tree")){
+      /* Albero Falcone staccato dalla parete: tronco vero sul marciapiede,
+         chioma davanti alla facciata, ombra e aiuola a terra, profondita
+         come edicola (davanti protagonista davanti, dietro copre i piedi) */
+      ctx.fillStyle="rgba(0,0,0,.28)"; ctx.beginPath();
+      ctx.ellipse(438-cam,231,74,9,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle="#6e543c"; ctx.beginPath();
+      ctx.ellipse(430-cam,228,42,8,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle="#8a6a4a"; ctx.beginPath();
+      ctx.ellipse(430-cam,226,36,6,0,0,Math.PI*2); ctx.fill();
+      for(var st=0;st<9;st++) R(ctx,398+st*8-cam,224+(st%2)*3,5,3,"#aeb6c0");
+      tree(ctx,430-cam,228,1.28,true); /* biglietti appesi ai rami */
+      R(ctx,420-cam,220,5,8,"#4a3524"); R(ctx,436-cam,220,5,8,"#4a3524"); /* radici */
+    }
     if(item("memorial")){ flowers(ctx,726-cam,214,68); drawCandles(ctx,736-cam,214,48,t); }
     if(item("pigeons")) drawPigeons(ctx,590,cam,236,t);
     /* negoziante col braccio alzato FERMO, un braccio solo */
@@ -2965,7 +2979,7 @@ var SCENES = {
       ]);
       signText(ctx,765-cam,96,"VIA NOTARBARTOLO","#2e5a8a","#ffffff",9);
       streetProps(ctx,cam,t,0);
-      tree(ctx,430-cam,202,1.15,true);                 /* biglietti appesi ai rami */
+      /* Albero Falcone: oggetto vero in drawForeground, staccato dalla parete */
       plaque(ctx,760-cam,138,null);                    /* targa sul palazzo, vicino al portone */
       /* fiori memoriale: oggetto vero con profondita', vedi drawForeground */
         bench(ctx,640-cam,214); bench(ctx,1180-cam,214);
@@ -3586,7 +3600,7 @@ function startScene(cfg){
          cammina sopra, ma si passa sia DIETRO (y<y1, marciapiede) sia
          DAVANTI (y>y2, verso la strada). Assi separati: scivola lungo
          l'oggetto, niente blocco totale e niente teletrasporto. */
-      var MEM={albero:[[720,800,212,222]],
+      var MEM={albero:[[414,446,220,234],[720,800,212,222]],
                capaci:[[360,500,226,234],[852,940,220,230],[1004,1018,228,236],[1064,1078,228,236],[1144,1162,228,236]],
                damelio:[[694,846,216,226]],
                cinisi:(game.insideRadio?[[553,727,224,236]]:[]), /* tavolo centro: impronta edicola */
